@@ -1,0 +1,87 @@
+user_input,response,reference,faithfulness,answer_relevancy,context_precision,context_recall
+"How many seconds must an athlete stabilize a position to receive points for a takedown, sweep, or knee on belly?","An athlete must stabilize a position for 3 seconds to receive points for a takedown (4.1.2, 4.1.4, 4.1.12), a sweep (4.6.1), or knee on belly (4.3). 
+
+Sources: 4.1.2, 4.1.4, 4.1.12, 4.6.1, 4.3",An athlete must stabilize the position or control the opponent for a minimum of 3 consecutive seconds to be awarded the points.,1.0,0.8509481855112773,0.99999999999,1.0
+What is the point value awarded to an athlete who successfully completes a guard pass?,"An athlete who successfully completes a guard pass is awarded 3 points, as stated in the rules (4.2 Guard Pass (3 points)). 
+
+Sources: [9]",A successful guard pass awards 3 points.,1.0,0.9139682249351472,0.763945578220379,1.0
+How many points does an athlete receive for achieving the Mount position or Back Control?,"An athlete receives 4 points for achieving either the Mount position or Back Control (4.4.1, 4.5). 
+
+Sources:
+- 4.4.1
+- 4.5",Both the Mount position and Back Control (with two hooks established) award 4 points each.,1.0,0.9727151275194266,0.99999999999,1.0
+"If an athlete pulls guard directly from the standing position without a submission attempt or a takedown initiation by the opponent, how many points are awarded?","Based on the provided excerpts, if an athlete pulls guard directly from the standing position without a submission attempt or a takedown initiation by the opponent, there are no points awarded to either athlete. The rules do not specify any points for a guard pull without an opponent's action leading to a takedown or advantage. 
+
+Sources: None relevant.",Pulling guard results in 0 points.,0.25,0.9567209745126567,0.7402777777654398,1.0
+What conditions must be met regarding the legs/feet to score 4 points for Back Control?,"To score 4 points for Back Control, the athlete must place their heels between the opponent’s thighs without crossing their legs and must be in a position to trap up to one of the opponent’s arms without trapping the arm above the shoulder line. Additionally, the athlete must maintain this position for 3 seconds (4.5). 
+
+Sources: 4.5",The athlete must place both heels on the inside of the opponent’s thighs (two hooks). The points are not awarded if the feet are crossed or if the legs are wrapped around the opponent's waist in a body triangle.,1.0,0.8499652834237996,0.807341269831178,1.0
+What is the progressive sequence of penalties on the scoreboard for serious fouls or stalling for an adult athlete?,"The progressive sequence of penalties on the scoreboard for serious fouls or stalling for an adult athlete is as follows:
+
+1. **1st PENALTY** – The referee will mark the first penalty for the athlete.
+2. **2nd PENALTY** – An advantage point is conceded to the opponent of the penalized athlete, and a second penalty is marked on the scoreboard for the perpetrating athlete.
+3. **3rd PENALTY** – Two points are conceded to the opponent of the penalized athlete, and a third penalty is marked on the scoreboard for the perpetrating athlete.
+4. **4th PENALTY** – Disqualification of the perpetrating athlete (7.2.1).
+
+Sources: [3]",The sequence is: 1st penalty is a formal warning on the scoreboard; 2nd penalty awards 1 advantage to the opponent; 3rd penalty awards 2 points to the opponent; 4th penalty results in immediate disqualification.,1.0,0.9999999999999996,0.30952380950833336,0.2
+How does the penalty sequence differ for athletes under the age of 15 compared to adults before a disqualification occurs?,"For athletes under the age of 15, the penalty sequence differs significantly from that of adults. In the under-15-year-old divisions, on an athlete's fourth and fifth fouls, the referee awards two points to the opponent and one penalty point to the perpetrating athlete for each penalty. Only on the sixth penalty does the referee disqualify the athlete (7.2.4). 
+
+In contrast, for adults, the penalty sequence involves a series of penalties leading to disqualification after the fourth penalty. The first penalty results in a mark for the athlete, the second penalty results in an advantage point for the opponent, the third penalty results in two points for the opponent, and the fourth penalty leads to disqualification of the perpetrating athlete (8.1).
+
+Thus, the key differences are:
+1. The point penalties awarded to the opponent for the fourth and fifth fouls in the under-15 division.
+2. The disqualification occurs after the sixth penalty for under-15 athletes, while it occurs after the fourth penalty for adults.
+
+Sources:
+7.2.4, 8.1","For athletes under 15 years old, on the 4th and 5th penalties, the referee awards 2 points to the opponent and 1 penalty to the athlete. They are only disqualified upon receiving their 6th penalty.",1.0,0.9540485962505373,0.7947278911451093,1.0
+What happens if both athletes pull guard simultaneously (double guard pull) and neither achieves a top position within 20 seconds?,"If both athletes pull guard at the same time and neither achieves a top position within 20 seconds, the referee will stop the fight and give a penalty to both athletes. The combat will then be restarted in a standing position (6.2.1 C). 
+
+Sources: 6.2.1 C","A 20-second countdown begins. If neither athlete moves to a top position, attempts a submission, or shows offensive progression within 20 seconds, both athletes receive a penalty for lack of combativeness and are ordered to stand up.",1.0,0.9727485797389805,0.8773809523663294,1.0
+"If both athletes receive a 3rd penalty for lack of combativeness (stalling) simultaneously, what action does the referee take?","If both athletes receive a 3rd penalty for lack of combativeness simultaneously, the referee will restart the match in a standing position (7.2.1). 
+
+Sources: [2], [3]",The referee will stop the match and restart both athletes in the standing position.,1.0,0.921884261990651,0.999999999975,1.0
+"What is the consequence if an athlete slams their opponent to escape from a submission hold, such as a triangle choke?","If an athlete slams their opponent to escape from a submission hold, it is considered a foul. Specifically, a slam is categorized as a severe foul (6.2.3 Severe Foul > M) and will result in penalties being issued by the referee. The match will be stopped, and the position may be returned if permitted, followed by a penalty for the athlete who executed the slam.
+
+Sources: 
+- 6.2.3 Severe Foul > M) (part 1/4) 
+- 6.2.3 Severe Foul > M) (part 4/4)",Slamming to escape a submission is classified as a severe foul and results in immediate disqualification.,0.75,0.7205105902395698,0.6801587301473941,1.0
+Under what division specific rules are heel hooks and knee reaping allowed under IBJJF rules?,"Heel hooks and knee reaping are prohibited techniques in the IBJJF rules for certain divisions. Specifically, heel hooks are illegal for all ranks in the Adult and Master divisions, while knee reaping is also prohibited in these divisions (6.2.3 M). The excerpts do not specify any divisions where these techniques are allowed, indicating that they are generally not permitted in the Adult and Master divisions. 
+
+Sources: 2.2.3, 3.2.3",Heel hooks and knee reaping are only permitted in Adult No-Gi divisions for Brown and Black belts. They remain strictly illegal in all Gi divisions and all lower belt levels.,1.0,0.9407550999301201,0.4499999999775,1.0
+Are spine locks or suplex takedowns legal in IBJJF competitions?,"Suplex takedowns are permitted as long as they do not force the opponent's head or neck into the ground (1). However, if a suplex takedown results in the opponent landing with their head or neck on the ground, it is considered a prohibited technique (2). 
+
+The excerpts provided do not mention spine locks, so I cannot determine their legality based on the context provided.
+
+Sources:
+1. 6.2.3 L
+2. 6.2.3 M)","No, spine locks (without a choke) and suplex takedowns that land the opponent on their head or neck are prohibited at all levels and result in immediate disqualification.",0.5,0.0,0.8874999999778125,1.0
+At what belt level are white belts allowed to use knee bars or toe holds?,"White belts are not allowed to use knee bars or toe holds, as these techniques are listed as prohibited moves for all ranks in the white belt division (6.2.3 M). 
+
+Sources: [1]",White belts are strictly prohibited from using knee bars and toe holds; these submissions are restricted to brown and black belts.,1.0,0.7987844843714599,0.9999999999,1.0
+What are the three approved colors for a Gi in IBJJF official tournaments?,"The three approved colors for a Gi in IBJJF official tournaments are completely white, royal blue, and black (8.1.3). 
+
+Sources: [2]","The approved Gi colors are solid white, royal blue, or black.",0.0,0.9814944060241033,0.4888888888725926,1.0
+Can an athlete compete in a Gi that features a contrasting lapel color (such as a black Gi with a red lapel)?,"No, an athlete cannot compete in a Gi that features a contrasting lapel color. The rules state that no Gis will be accepted with different colored jackets or pants, nor will Gis with different colored collars be allowed (8.1.3). 
+
+Sources: 8.1.3","No, the entire Gi (including the jacket, pants, and lapel) must be of a uniform single color. Contrasting lapels are not compliant.",0.75,0.9837943163692883,0.46666666665111106,1.0
+How close to the crease of the wrist must an athlete's Gi sleeve reach when their arms are extended forward?,"An athlete's Gi sleeve must come to no more than 2 cm from the athlete’s wrist when the arm is extended straight parallel to the ground (8.1.7). 
+
+Sources: 8.1.7",The distance from the crease of the wrist to the edge of the sleeve must be no more than 2 centimeters.,0.3333333333333333,0.8781005237960121,0.8666666666377778,1.0
+What are the requirements for an athlete's undergarments beneath the Gi pants?,"Athletes are required to wear ""brief-type"" undergarments for all competitions, regardless of whether it is a Gi or No-Gi event. Failure to adhere to this rule will be considered a foul (8.3.10). Additionally, for female divisions, it is permitted to wear elastic fabric pants (that cling to the body) under the Gi pants, as long as they are shorter than the Gi pants (8.1.8). 
+
+However, there are no specific requirements mentioned for the undergarments themselves beyond the ""brief-type"" specification. 
+
+Sources: 8.3.10, 8.1.8","Undergarments are mandatory, and athletes are prohibited from wearing thongs. Only elastic/compression shorts or underwear are permitted.",0.8,0.8432733526846032,0.9821428571288265,1.0
+"How many chances does an athlete get to make weight at an IBJJF competition, and do they weigh in with or without the Gi for Gi divisions?","The excerpts do not specify the number of chances an athlete gets to make weight at an IBJJF competition. However, it is stated that athletes are allowed to weigh in without knee or elbow braces, but they must wear them at the time of the Gi inspection (8.3.2). This implies that athletes weigh in without the Gi for the weigh-in process.
+
+Sources:
+- 8.3.2","Athletes only get one chance to make weight, and they must weigh in wearing the exact Gi they will compete in for Gi divisions.",0.5,0.0,0.23611111109930555,1.0
+What is the difference between a standard match disqualification and a disciplinary disqualification regarding the rest of the event?,"A standard match disqualification, referred to as a technical penalty, results in the athlete being disqualified from the match at the moment of the infraction (7.1). In contrast, a disciplinary disqualification leads to the athlete being disqualified not only from the match but also from the entire competition at the moment of the infraction (7.1). Additionally, if an athlete is disqualified from a gi event due to a disciplinary penalty and is also signed up for a no-gi event, they will be disqualified from both events (7.1).
+
+Sources:
+7.1","A standard match disqualification applies only to that specific match, while a disciplinary disqualification removes the athlete from the entire tournament, including other divisions they registered for (such as Gi and No-Gi).",1.0,0.7796425095221075,0.9626543209769582,0.3333333333333333
+"When points and advantages are completely tied at the end of a match, how is the winner determined?","When points and advantages are completely tied at the end of a match, the winner is determined by the number of penalties. The athlete with the least penalty points counted against them shall be declared the winner (2.5.4). 
+
+If penalties are also tied, the referee has the authority to declare a winner based on their discretion (2.6.1). 
+
+Sources: 2.5.4, 2.6.1","The winner is determined by a Referee Decision, where the central and corner referees vote on who displayed greater combativeness and technical progression.",0.8,0.9847259812683117,0.0,1.0

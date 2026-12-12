@@ -1,7 +1,7 @@
 [project]
 name = "bjj-rules-rag"
 version = "0.1.0"
-description = "BJJ rules rag"
+description = "Question answering over the IBJJF rulebook using RAG, with reranking and RAGAS evaluation"
 readme = "README.md"
 authors = [
     { name = "Rafael De Moraes Lima", email = "rafaelmrslima@gmail.com" }

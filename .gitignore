@@ -13,4 +13,9 @@ wheels/
 2024JUN_IBJJF_Rules_EN.pdf
 IBJJF_RULES.txt
 
+# Raw evaluation output: retrieved_contexts holds verbatim rulebook text
 eval/results/*.csv
+
+# Published copies without the retrieved_contexts column
+!eval/results/openai_gpt-4o_rerank-top10_scores.csv
+!eval/results/ollama_llama3_rerank-top10_scores.csv
