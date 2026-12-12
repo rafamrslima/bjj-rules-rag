@@ -75,7 +75,7 @@ Scored with RAGAS 0.3.1:
 | Context precision | Whether the relevant chunks are ranked near the top of what was retrieved. |
 | Context recall | Whether the retrieved context contains everything needed for the reference answer. |
 
-The judge model is `llama3` (8B) via Ollama for the local runs and `gpt-4o` via the OpenAI API for the final run. LLM-judged metrics are noisy, so both judges run at temperature 0 with RAGAS's default seed, each configuration was scored once, and [whether a sample of judgments was checked by hand].
+The judge model is `llama3` (8B) via Ollama for the local runs and `gpt-4o` via the OpenAI API for the final run. LLM-judged metrics are noisy, so both judges run at temperature 0 with RAGAS's default seed, and each configuration was scored once. Judgments were not manually audited, so the scores should be read as a relative signal between configurations, not as an absolute measure of quality.
 
 ### Results
 
@@ -128,7 +128,7 @@ Each run writes per-question scores to `eval/results/` as a CSV. The no-rerank b
 Embeddings run on your machine through Ollama; generation calls the OpenAI API, so an `OPENAI_API_KEY` is required.
 
 ```bash
-git clone [repo URL]
+git clone git@github.com:rafamrslima/bjj-rules-rag.git
 cd bjj-rules-rag
 
 # Pull local models
@@ -153,7 +153,7 @@ uv run bjj-ingest
 uv run bjj-ask "Is slamming allowed?"
 ```
 
-The rulebook is not included in this repository. Download the official PDF from IBJJF yourself ([official rulebook URL]), save it as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root, and extract it to `IBJJF_RULES.txt` with `pdftotext -layout` followed by the normalization described under Ingestion. Both files are gitignored.
+The rulebook is not included in this repository. Download the official PDF from IBJJF yourself (https://website-ibjjf-production.s3.amazonaws.com/AwsDBYTyytKfYaF1jXTcS8b4?response-content-disposition=inline%3B%20filename%3D%222024JUN_IBJJF_Rules_EN.pdf%22%3B%20filename%2A%3DUTF-8%27%272024JUN_IBJJF_Rules_EN.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAUPTFRNARGXPAI7HM%2F20261212%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T202640Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=17d268345a211aa59106acc3880b94cb06c5f436138a30ef1006c50eda7c847b), save it as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root, and extract it to `IBJJF_RULES.txt` with `pdftotext -layout` followed by the normalization described under Ingestion. Both files are gitignored.
 
 ### Using a hosted model
 
@@ -188,8 +188,9 @@ Generation already uses a hosted model (`gpt-4o-mini`), configured through `OPEN
 - Run evaluation in CI to catch regressions from prompt, model or chunking changes.
 - Hybrid retrieval: combine dense results with keyword search (BM25 or Postgres full-text) for exact technique names and article numbers.
 - Structured table extraction, so the division and illegal-moves tables can be read row by row.
-- [Your own items.]
 
 ## License
 
-[License]
+MIT — see [LICENSE](LICENSE).
+
+The IBJJF rulebook is not included in this repository and remains the property of the International Brazilian Jiu-Jitsu Federation. This project is not affiliated with or endorsed by the IBJJF.

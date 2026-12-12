@@ -9,3 +9,8 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+2024JUN_IBJJF_Rules_EN.pdf
+IBJJF_RULES.txt
+
+eval/results/*.csv

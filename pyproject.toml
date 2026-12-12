@@ -1,7 +1,7 @@
 [project]
 name = "bjj-rules-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "BJJ rules rag"
 readme = "README.md"
 authors = [
     { name = "Rafael De Moraes Lima", email = "rafaelmrslima@gmail.com" }
