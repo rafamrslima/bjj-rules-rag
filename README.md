@@ -153,7 +153,7 @@ uv run bjj-ingest
 uv run bjj-ask "Is slamming allowed?"
 ```
 
-The rulebook is not included in this repository. Download the official PDF from IBJJF yourself (https://website-ibjjf-production.s3.amazonaws.com/AwsDBYTyytKfYaF1jXTcS8b4?response-content-disposition=inline%3B%20filename%3D%222024JUN_IBJJF_Rules_EN.pdf%22%3B%20filename%2A%3DUTF-8%27%272024JUN_IBJJF_Rules_EN.pdf&response-content-type=application%2Fpdf&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAUPTFRNARGXPAI7HM%2F20261212%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T202640Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=17d268345a211aa59106acc3880b94cb06c5f436138a30ef1006c50eda7c847b), save it as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root, and extract it to `IBJJF_RULES.txt` with `pdftotext -layout` followed by the normalization described under Ingestion. Both files are gitignored.
+The rulebook is not included in this repository. Download the official PDF from IBJJF yourself (https://ibjjf.com/books-videos), save it as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root, and extract it to `IBJJF_RULES.txt` with `pdftotext -layout` followed by the normalization described under Ingestion. Both files are gitignored.
 
 ### Using a hosted model
 
