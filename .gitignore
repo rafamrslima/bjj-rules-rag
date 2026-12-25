@@ -19,3 +19,9 @@ eval/results/*.csv
 # Published copies without the retrieved_contexts column
 !eval/results/openai_gpt-4o_rerank-top10_scores.csv
 !eval/results/ollama_llama3_rerank-top10_scores.csv
+
+# Coverage data
+.coverage
+
+# Claude Code local settings
+.claude/

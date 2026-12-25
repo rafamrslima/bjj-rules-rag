@@ -1,18 +1,20 @@
-import json
 import asyncio
-from ragas import EvaluationDataset, SingleTurnSample, evaluate
-from ragas.metrics import answer_relevancy, context_precision, context_recall, faithfulness
-from bjj_rules_rag.app import user_query 
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from ragas.llms import LangchainLLMWrapper
-from ragas.embeddings import LangchainEmbeddingsWrapper
-from ragas.run_config import RunConfig
+import json
 from datetime import datetime
 from pathlib import Path
 
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from ragas import EvaluationDataset, SingleTurnSample, evaluate
+from ragas.embeddings import LangchainEmbeddingsWrapper
+from ragas.llms import LangchainLLMWrapper
+from ragas.metrics import answer_relevancy, context_precision, context_recall, faithfulness
+from ragas.run_config import RunConfig
+
+from bjj_rules_rag.app import user_query
+
 # 1. Define evaluation questions and ground truth answers here
 print("Loading test dataset from eval_questions.json...")
-with open("eval_questions.json", "r", encoding="utf-8") as f:
+with open("eval_questions.json", encoding="utf-8") as f:
     qa_bank = json.load(f)
 
 async def main():
@@ -22,7 +24,8 @@ async def main():
         # Run your actual system using the evaluation question
         rag_output = user_query(item["question"])
 
-        # Context metrics score each chunk separately; one joined string would count as a single chunk.
+        # Context metrics score each chunk separately; one joined string would count
+        # as a single chunk.
         contexts = rag_output["retrieved_contexts"]
         if not isinstance(contexts, list) or not all(isinstance(c, str) for c in contexts):
             raise TypeError(
@@ -38,7 +41,7 @@ async def main():
             reference=item["reference"]
         )
         samples.append(sample)
-    
+
     dataset = EvaluationDataset(samples=samples)
 
     # 3. Configure Ragas to use your local Ollama instance as the Judge
@@ -47,7 +50,7 @@ async def main():
     local_llm = LangchainLLMWrapper(
         ChatOpenAI(model="llama3", base_url=OLLAMA_URL, api_key="ollama", temperature=0)
     )
-    
+
     local_embeddings = LangchainEmbeddingsWrapper(
     OpenAIEmbeddings(
         model="nomic-embed-text",
@@ -81,11 +84,13 @@ async def main():
 
     df.to_csv(csv_path, index=False, encoding="utf-8")
     print(f"Saved per-question results to {csv_path}")
-    
+
     print("\n=== Local Evaluation Results ===")
     print(results)
     print(
-    df.sort_values("faithfulness")[["user_input", "faithfulness", "answer_relevancy", "context_precision", "context_recall"]]
+    df.sort_values("faithfulness")[
+        ["user_input", "faithfulness", "answer_relevancy", "context_precision", "context_recall"]
+    ]
         .head(5)
         .to_string(index=False)
     )

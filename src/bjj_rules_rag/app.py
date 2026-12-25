@@ -1,12 +1,12 @@
 from pathlib import Path
 
+from openai import OpenAI
+
 from bjj_rules_rag.db import get_connection
 from bjj_rules_rag.models import QueryResult
 from bjj_rules_rag.ollama_embed import embed_text
 from bjj_rules_rag.repositories.rules_repo import search_rule
 from bjj_rules_rag.reranker import rerank as rerank_matches
-from openai import OpenAI
-
 
 RULES_PATH = Path(__file__).resolve().parents[2] / "IBJJF_RULES.txt"
 RETRIEVAL_K = 20  # candidates fetched from pgvector for the reranker

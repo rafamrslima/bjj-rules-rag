@@ -21,5 +21,5 @@ def rerank(query: str, matches: list[RuleMatch], top_n: int) -> list[RuleMatch]:
     # that aren't in the chunk text, so the reranker needs to see it too.
     pairs = [(query, f"{m.source_section}\n{m.chunk_text}") for m in matches]
     scores = _model().predict(pairs)
-    ranked = sorted(zip(scores, matches), key=lambda pair: pair[0], reverse=True)
+    ranked = sorted(zip(scores, matches, strict=False), key=lambda pair: pair[0], reverse=True)
     return [match for _, match in ranked[:top_n]]

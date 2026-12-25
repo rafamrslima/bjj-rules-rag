@@ -126,7 +126,9 @@ def test_new_booklet_resets_article():
 
 def test_unknown_booklet_like_title_is_plain_text():
     content = doc("ARTICLE 1 - FIRST", "1.1 Rule.", "SAMPLE MADE UP HANDBOOK")
-    assert pairs(content) == [(sec("ARTICLE 1 - FIRST", "1.1"), "1.1 Rule.\nSAMPLE MADE UP HANDBOOK")]
+    assert pairs(content) == [
+        (sec("ARTICLE 1 - FIRST", "1.1"), "1.1 Rule.\nSAMPLE MADE UP HANDBOOK")
+    ]
 
 
 def test_sibling_number_with_common_prefix_is_not_treated_as_child():
@@ -203,7 +205,9 @@ def test_heading_length_boundary():
 
 
 def test_long_numbered_rule_followed_by_lettered_items():
-    long_rule = "3.1 " + "The athlete must observe every item listed below during the demo bout. " * 2
+    long_rule = (
+        "3.1 " + "The athlete must observe every item listed below during the demo bout. " * 2
+    )
     long_rule = long_rule.strip()
     assert len(long_rule) > HEADING_MAX_CHARS
     content = doc("ARTICLE 3 - DEMO", long_rule, "A) First item.", "B) Second item.")
@@ -247,7 +251,9 @@ def test_lines_are_stripped():
     assert pairs(content) == [(sec("ARTICLE 1 - FIRST", "1.1"), "1.1 Indented rule.\ncontinuation")]
 
 
-@pytest.mark.parametrize("marker_line", [END_MARKER, END_MARKER + " SAMPLE FOOTER", "   " + END_MARKER])
+@pytest.mark.parametrize(
+    "marker_line", [END_MARKER, END_MARKER + " SAMPLE FOOTER", "   " + END_MARKER]
+)
 def test_parsing_stops_at_end_marker(marker_line):
     content = doc(
         "ARTICLE 1 - FIRST",

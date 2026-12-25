@@ -1,3 +1,5 @@
+[![CI](https://github.com/rafamrslima/bjj-rules-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/rafamrslima/bjj-rules-rag/actions/workflows/ci.yml)
+
 # bjj-rules-rag
 
 A retrieval-augmented question-answering system for Brazilian Jiu-Jitsu competition rules. Every answer is grounded in, and cited from, a specific published ruleset (IBJJF Rules Book, June 2024).

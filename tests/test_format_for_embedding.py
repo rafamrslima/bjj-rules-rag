@@ -4,7 +4,9 @@ from bjj_rules_rag.models import RuleChunk
 
 def test_format_single_line():
     chunk = RuleChunk(text="1.1 A demo rule.", source_section="ARTICLE 1 - DEMO > 1.1")
-    assert format_for_embedding(chunk) == "search_document: [ARTICLE 1 - DEMO > 1.1]\n1.1 A demo rule."
+    assert (
+        format_for_embedding(chunk) == "search_document: [ARTICLE 1 - DEMO > 1.1]\n1.1 A demo rule."
+    )
 
 
 def test_format_multiline_text_and_part_suffix_kept_verbatim():

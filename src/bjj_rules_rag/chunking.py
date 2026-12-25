@@ -64,6 +64,7 @@ def _is_heading(lines: list[_Line], i: int) -> bool:
     """A short numbered line followed by its own children: '1.1 Authority of Referee' -> 1.1.1,
     or '6.2.2 Serious Fouls' -> A), B), ..."""
     line = lines[i]
+    assert line.number is not None  # only called for numbered lines
     if len(line.text) > HEADING_MAX_CHARS:
         return False
     for nxt in lines[i + 1 :]:
@@ -72,6 +73,7 @@ def _is_heading(lines: list[_Line], i: int) -> bool:
         if nxt.kind == "lettered":
             return True
         if nxt.kind == "numbered":
+            assert nxt.number is not None  # numbered lines always carry a number
             return nxt.number.startswith(line.number + ".")
     return False
 
@@ -103,6 +105,7 @@ def _build_units(lines: list[_Line]) -> list[RuleChunk]:
             article, stack, body = line.text, [], []
             section = path()
         elif line.kind == "numbered":
+            assert line.number is not None  # numbered lines always carry a number
             flush()
             while stack and not line.number.startswith(stack[-1][0] + "."):
                 stack.pop()
