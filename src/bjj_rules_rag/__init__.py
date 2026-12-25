@@ -14,7 +14,17 @@ RULES_PATH = Path(__file__).resolve().parents[2] / "IBJJF_RULES.txt"
 RETRIEVAL_K = 20  # candidates fetched from pgvector for the reranker
 RERANK_TOP_N = 10  # chunks kept after reranking and sent to the LLM
 NO_RERANK_K = 10  # chunks sent to the LLM when reranking is off (the previous setup)
-client = OpenAI()
+
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """Create the OpenAI client lazily so importing the package has no side effects
+    and does not require OPENAI_API_KEY to be set."""
+    global _client
+    if _client is None:
+        _client = OpenAI()
+    return _client
 
 def ask() -> None:
     if len(sys.argv) < 2:
@@ -25,7 +35,6 @@ def ask() -> None:
 def insert_chunks() -> None:
     content = RULES_PATH.read_text(encoding="utf-8")
     chunks: list[RuleChunk] = chunk_rules(content)
-    print(chunks)
 
     with get_connection() as conn:
         for idx, chunk in enumerate(chunks):
@@ -69,7 +78,7 @@ def user_query(prompt: str, rerank: bool = True) -> QueryResult:
     )
 
 
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": system_prompt},

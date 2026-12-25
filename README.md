@@ -100,6 +100,8 @@ uv run evaluate_openAI.py   # gpt-4o judge (uses OpenAI credits)
 
 Each run writes per-question scores to `eval/results/` as a CSV. The no-rerank baseline is `user_query(question, rerank=False)`.
 
+Raw result CSVs are gitignored because their `retrieved_contexts` column holds verbatim rulebook text. The repository includes copies of the final reranked runs with that column removed: `eval/results/openai_gpt-4o_rerank-top10_scores.csv` and `eval/results/ollama_llama3_rerank-top10_scores.csv`. They keep the question, generated response, reference answer and the four metric scores.
+
 ## Tech stack
 
 - **Language:** Python 3.13, managed with [uv](https://docs.astral.sh/uv/)
@@ -128,7 +130,7 @@ Each run writes per-question scores to `eval/results/` as a CSV. The no-rerank b
 Embeddings run on your machine through Ollama; generation calls the OpenAI API, so an `OPENAI_API_KEY` is required.
 
 ```bash
-git clone git@github.com:rafamrslima/bjj-rules-rag.git
+git clone https://github.com/rafamrslima/bjj-rules-rag.git
 cd bjj-rules-rag
 
 # Pull local models
