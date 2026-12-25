@@ -70,34 +70,22 @@ def test_import_package_without_external_config(tmp_path):
     assert_ok(run_in_clean_process("import bjj_rules_rag", tmp_path))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "BUG: db.py reads os.environ['DATABASE_URL'] and ollama_embed.py reads "
-        "os.environ['OLLAMA_API_EMBEDDING'] at import time, so importing app/cli "
-        "raises KeyError without them. Remove this marker once fixed."
-    ),
-)
 @pytest.mark.parametrize("module", ["bjj_rules_rag.app", "bjj_rules_rag.cli"])
 def test_import_without_external_config(module, tmp_path):
     assert_ok(run_in_clean_process(f"import {module}", tmp_path))
 
 
 def test_import_does_not_create_openai_client_or_touch_network(tmp_path):
-    # Dummy values get past the import-time env reads above; the point here is
-    # that nothing connects anywhere or builds an OpenAI client during import.
-    dummy = {"DATABASE_URL": "postgresql://invalid", "OLLAMA_API_EMBEDDING": "http://invalid"}
     code = """
         import bjj_rules_rag
         import bjj_rules_rag.app as app
         import bjj_rules_rag.cli
         assert app._client is None, app._client
     """
-    assert_ok(run_in_clean_process(code, tmp_path, dummy))
+    assert_ok(run_in_clean_process(code, tmp_path))
 
 
 def test_get_client_creates_client_once_on_first_call(tmp_path):
-    dummy = {"DATABASE_URL": "postgresql://invalid", "OLLAMA_API_EMBEDDING": "http://invalid"}
     code = """
         import bjj_rules_rag.app as app
 
@@ -113,4 +101,4 @@ def test_get_client_creates_client_once_on_first_call(tmp_path):
         assert first is second
         assert len(created) == 1
     """
-    assert_ok(run_in_clean_process(code, tmp_path, dummy))
+    assert_ok(run_in_clean_process(code, tmp_path))
