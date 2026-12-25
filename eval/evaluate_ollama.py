@@ -2,7 +2,7 @@ import json
 import asyncio
 from ragas import EvaluationDataset, SingleTurnSample, evaluate
 from ragas.metrics import answer_relevancy, context_precision, context_recall, faithfulness
-from bjj_rules_rag import user_query 
+from bjj_rules_rag.app import user_query 
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from ragas.llms import LangchainLLMWrapper
 from ragas.embeddings import LangchainEmbeddingsWrapper
