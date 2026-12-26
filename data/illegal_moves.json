@@ -1,0 +1,390 @@
+{
+  "source": "IBJJF Rules Book June 2024, TABLE: Technical Fouls - Illegal Moves (p. 29)",
+  "notes": [
+    "A red dot in the table means the move is illegal for that column; no dot means not prohibited by this table.",
+    "(**) Row 11: although it is a prohibited technique, the athlete will not be penalized (table footnote).",
+    "The images shown on the list are examples of prohibited techniques and do not represent the full array of prohibited technical situations and variations (table footnote)."
+  ],
+  "footnotes": [
+    {
+      "marker": "*",
+      "rows": [],
+      "text": "The images shown on the list are examples of prohibited techniques and do not represent the full array of prohibited technical situations and variations."
+    },
+    {
+      "marker": "**",
+      "rows": [
+        11
+      ],
+      "text": "Although it is a prohibited technique, the athlete will not be penalized."
+    }
+  ],
+  "columns": [
+    "4 to 12 years old",
+    "13 to 15 years old",
+    "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+    "Adult to Master 7 (blue & purple belts)",
+    "Adult to Master 7 (brown & black belts) except Adult No Gi",
+    "Adult (brown & black belts) No Gi"
+  ],
+  "moves": [
+    {
+      "row": 1,
+      "move": "Submission techniques stretching legs apart",
+      "illegal_for": [
+        "4 to 12 years old"
+      ],
+      "legal_for": [
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 2,
+      "move": "Choke with spinal lock",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 3,
+      "move": "Straight foot lock",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 4,
+      "move": "Forearm choke using the sleeve (Ezequiel choke)",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 5,
+      "move": "Frontal guillotine choke",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 6,
+      "move": "Omoplata",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 7,
+      "move": "Triangle (pulling head)",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 8,
+      "move": "Arm triangle",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old"
+      ],
+      "legal_for": [
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 9,
+      "move": "Lock inside the closed guard with legs compressing kidneys or ribs",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 10,
+      "move": "Wrist lock",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 11,
+      "move": "Single leg takedown while the attacking athlete has his head outside his opponents body. (**)",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 12,
+      "move": "Bicep slicer",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 13,
+      "move": "Calf slicer",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 14,
+      "move": "Knee bar",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 15,
+      "move": "Toe hold",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 16,
+      "move": "In straight foot lock, turning in the direction of foot not under attack.",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)"
+      ],
+      "legal_for": [
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 17,
+      "move": "Heel hook",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+      ],
+      "legal_for": [
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 18,
+      "move": "Locks twisting the knees.",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+      ],
+      "legal_for": [
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 19,
+      "move": "Knee Reaping (See definition in page 32)",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+      ],
+      "legal_for": [
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 20,
+      "move": "In toe hold, applying outward pressure on the foot",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+      ],
+      "legal_for": [
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 21,
+      "move": "Slam",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    },
+    {
+      "row": 22,
+      "move": "Spinal lock without choke",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    },
+    {
+      "row": 23,
+      "move": "Scissor Takedown",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    },
+    {
+      "row": 24,
+      "move": "Bending fingers backwards",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    },
+    {
+      "row": 25,
+      "move": "Grab the opponents belt and throws him to the floor on his head when defending a single leg situation while his opponents head is on the outside of his body.",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    },
+    {
+      "row": 26,
+      "move": "Suplex takedown technique, landing with the opponent's head or neck on the ground.",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
+        "Adult to Master 7 (blue & purple belts)",
+        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ],
+      "legal_for": []
+    }
+  ]
+}

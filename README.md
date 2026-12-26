@@ -36,9 +36,9 @@ question ──► query embedding ──► dense retrieval (top 20) ──► 
                                                          LLM generation with citations ◄┘
 ```
 
-**Ingestion.** The source is the official IBJJF Rules Book PDF (`2024JUN_IBJJF_Rules_EN.pdf`, June 2024). Text is extracted with `pdftotext -layout` (Poppler) and normalized into `IBJJF_RULES.txt`: repeated page headers and footers are removed, wrapped lines are rejoined, and every rule number is placed directly before its text, because the citations depend on them. Page numbers are not kept. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line, and the per-division legality marks in the illegal-moves table are graphical, so they are lost in extraction.
+**Ingestion.** The source is the official IBJJF Rules Book PDF (`2024JUN_IBJJF_Rules_EN.pdf`, June 2024). Text is extracted with `pdftotext -layout` (Poppler) and normalized into `IBJJF_RULES.txt`: repeated page headers and footers are removed, wrapped lines are rejoined, and every rule number is placed directly before its text, because the citations depend on them. Page numbers are not kept. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line. The per-division legality marks in the illegal-moves table are graphical (red dots), so they are lost in extraction; that matrix (26 moves × 6 age/belt divisions) is instead transcribed by hand into [`data/illegal_moves.json`](data/illegal_moves.json) and ingested as structured data (see Chunking).
 
-**Chunking.** Chunks follow the document's own structure: the parser tracks the ruleset's three booklets (Rules Book, General Competition Guidelines, Competition Format Manual), their articles and their numbered rules, and makes one chunk per numbered rule, with lettered sub-items (`A)`, `B)`, …) as chunks of their own. Short heading lines such as `6.2.2 Serious Fouls` are folded into the section label of the chunks under them instead of becoming chunks. Rules longer than 1,500 characters are split at line boundaries into evenly sized parts (labelled `part n/m`), with no overlap. The result is 268 chunks. Rulebooks are written as numbered articles that are meant to be read on their own, so structure-aware chunking keeps a rule and its exceptions together better than fixed-size windows do. Each chunk carries a `source_section` label with its fully qualified position, for example `RULES BOOK > ARTICLE 4 – POINT SCORING POSITIONS > 4.4 Mount and Back Mount (4 points) > 4.4.1`, which is what the citations are built from.
+**Chunking.** Chunks follow the document's own structure: the parser tracks the ruleset's three booklets (Rules Book, General Competition Guidelines, Competition Format Manual), their articles and their numbered rules, and makes one chunk per numbered rule, with lettered sub-items (`A)`, `B)`, …) as chunks of their own. Short heading lines such as `6.2.2 Serious Fouls` are folded into the section label of the chunks under them instead of becoming chunks. Rules longer than 1,500 characters are split at line boundaries into evenly sized parts (labelled `part n/m`), with no overlap. The result is 268 text chunks. `bjj-ingest` then adds one chunk per row of the illegal-moves table, generated from `data/illegal_moves.json` (26 chunks, 294 in total). The data file is validated before anything is written (exactly 26 moves, every move covering all 6 divisions exactly once, 100 illegal marks in total), and each chunk is a self-contained statement such as "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 17: Heel hook is illegal for: … It is legal for: Adult (brown & black belts) No Gi.", including the table footnote where one applies. Rulebooks are written as numbered articles that are meant to be read on their own, so structure-aware chunking keeps a rule and its exceptions together better than fixed-size windows do. Each chunk carries a `source_section` label with its fully qualified position, for example `RULES BOOK > ARTICLE 4 – POINT SCORING POSITIONS > 4.4 Mount and Back Mount (4 points) > 4.4.1`, which is what the citations are built from.
 
 **Embeddings.** `nomic-embed-text` via Ollama (768 dimensions), chosen because it runs locally at no cost. Documents are embedded with the `search_document:` prefix (followed by the section label and the chunk text) and questions with `search_query:`, as the model expects.
 
@@ -150,7 +150,8 @@ docker run -d --name bjj-rules-db \
   -v bjj-rules-pgdata:/var/lib/postgresql/data \
   bjj-rules-db
 
-# Ingest the ruleset (reads IBJJF_RULES.txt from the repository root; run once on an empty table)
+# Ingest the ruleset (reads IBJJF_RULES.txt and data/illegal_moves.json; safe to re-run,
+# it replaces the whole corpus in one transaction)
 uv run bjj-ingest
 
 # Ask a question
@@ -167,7 +168,7 @@ Generation already uses a hosted model (`gpt-4o-mini`), configured through `OPEN
 
 **Tables are read as flat text.** The division and illegal-moves tables are kept as serialized text rather than extracted as structured rows. Even when the right table is retrieved, the model struggles to read it: asked under which divisions heel hooks and knee reaping are allowed, it answered that they are not allowed in any division.
 
-**Gaps in the extracted text.** Some rules are not fully present in the ingested text. The per-division legality marks of the illegal-moves table are graphical and are lost in extraction, so no amount of retrieval can answer which belt may use a given technique. Like the table problem, this is a corpus and parsing problem, not a retrieval-algorithm problem: the fix is better extraction, not a better retriever.
+**Gaps in the extracted text.** Some rules are not fully present in the ingested text. The per-division legality marks of the illegal-moves table are graphical and do not survive text extraction, so the text alone cannot answer which belt may use a given technique. The matrix is therefore modeled as structured data ([`data/illegal_moves.json`](data/illegal_moves.json)), transcribed by hand from the PDF, and legality-by-belt questions are answered from the 26 chunks generated from it, one per move. Like the table problem, this is a corpus and parsing problem, not a retrieval-algorithm problem: the fix is better extraction (here, manual transcription), not a better retriever. The transcription is only as correct as the hand check behind it; validation catches structural errors (missing divisions, wrong mark count), not a dot placed in the wrong column.
 
 **Retrieval misses.** If the article that answers a question is not in the top-k after reranking, the model either declines or answers from a partial context. Context recall on the golden set is the direct measure of this.
 
@@ -177,7 +178,7 @@ Generation already uses a hosted model (`gpt-4o-mini`), configured through `OPEN
 
 **Ruleset versioning.** The index holds one version of one ruleset. IBJJF revises its rules periodically; a production system would need versioned ingestion, a version filter at query time, and answers that state which version they cite.
 
-**Evaluation coverage.** 20 hand-written questions do not cover the long tail of edge cases that come up at real events. The metrics are a regression signal for this set, not a guarantee.
+**Evaluation coverage.** The results above were measured before the illegal-moves chunks were added and have not been re-run since. 20 hand-written questions do not cover the long tail of edge cases that come up at real events. The metrics are a regression signal for this set, not a guarantee.
 
 **Security is out of scope.** The system ingests one trusted PDF. It does not defend against prompt injection in source documents or user queries, SSRF or untrusted document ingestion, or abuse of a public endpoint. Accepting user-supplied documents or exposing a public API would require input sanitization, isolation of retrieved content from instructions, rate limiting and authentication.
 
@@ -191,7 +192,7 @@ Generation already uses a hosted model (`gpt-4o-mini`), configured through `OPEN
 - Automatic citation validation: reject or flag answers whose citations do not match retrieved chunks.
 - Run evaluation in CI to catch regressions from prompt, model or chunking changes.
 - Hybrid retrieval: combine dense results with keyword search (BM25 or Postgres full-text) for exact technique names and article numbers.
-- Structured table extraction, so the division and illegal-moves tables can be read row by row.
+- Structured table extraction for the remaining tables (for example, the division table), so they can be read row by row as the illegal-moves table now is.
 
 ## License
 
