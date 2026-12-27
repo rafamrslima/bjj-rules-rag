@@ -13,6 +13,8 @@ from bjj_rules_rag.illegal_moves import (
     EXPECTED_ILLEGAL_MARKS,
     EXPECTED_MOVES,
     ILLEGAL_MOVES_PATH,
+    NO_GI_COLUMN,
+    PLAIN_DIVISIONS,
     TABLE_SECTION,
     Footnote,
     IllegalMove,
@@ -141,30 +143,31 @@ def _table(*moves: IllegalMove, footnotes: tuple[Footnote, ...] = ()) -> Illegal
     return IllegalMovesTable(source="Demo", columns=COLS, moves=moves, footnotes=footnotes)
 
 
-def test_partial_move_lists_both_sides_in_column_order():
+def test_partial_move_one_sentence_per_division_in_column_order():
     # JSON order is deliberately shuffled; output follows table column order.
     move = IllegalMove(1, "Demo lock", illegal_for=("Teens", "Kids"), legal_for=("Adults",))
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 1: "
-        "Demo lock is illegal for: Kids; Teens. It is legal for: Adults."
+        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 1: Demo lock. "
+        "Demo lock is illegal for Kids. Demo lock is illegal for Teens. "
+        "Demo lock is legal for Adults."
     )
 
 
 def test_all_illegal_move():
     move = IllegalMove(2, "Demo slam", illegal_for=COLS, legal_for=())
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 2: "
-        "Demo slam is illegal for all 3 divisions in the table: Kids; Teens; Adults. "
-        "It is not legal for any division."
+        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 2: Demo slam. "
+        "Demo slam is illegal for Kids. Demo slam is illegal for Teens. "
+        "Demo slam is illegal for Adults."
     )
 
 
 def test_none_illegal_move():
     move = IllegalMove(3, "Demo hold", illegal_for=(), legal_for=COLS)
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 3: "
-        "Demo hold is not illegal for any division in the table. "
-        "It is legal for all 3 divisions: Kids; Teens; Adults."
+        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 3: Demo hold. "
+        "Demo hold is legal for Kids. Demo hold is legal for Teens. "
+        "Demo hold is legal for Adults."
     )
 
 
@@ -179,8 +182,10 @@ def test_footnote_is_appended_and_marker_removed_from_name():
     text = move_chunk_text(move, _table(move, footnotes=footnotes))
     assert text == (
         "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 1: "
-        "Demo takedown with head outside is illegal for: Kids. "
-        "It is legal for: Teens; Adults. "
+        "Demo takedown with head outside. "
+        "Demo takedown with head outside is illegal for Kids. "
+        "Demo takedown with head outside is legal for Teens. "
+        "Demo takedown with head outside is legal for Adults. "
         "Table footnote (**): The athlete will not be penalized."
     )
     # Table-wide footnotes (no rows) are not repeated in every move's chunk.
@@ -215,11 +220,79 @@ def test_real_table_chunks():
     chunks = table_chunks(load_illegal_moves())
     assert len(chunks) == 26
     heel_hook = chunks[16].text
-    assert "row 17: Heel hook is illegal for:" in heel_hook
-    assert heel_hook.endswith("It is legal for: Adult (brown & black belts) No Gi.")
+    assert heel_hook.startswith(
+        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 17: Heel hook. "
+    )
+    assert heel_hook.endswith("Heel hook is legal for Adult brown and black belts in no-gi.")
     single_leg = chunks[10].text
-    assert "opponents body is illegal for:" in single_leg  # marker stripped from the name
+    assert "opponents body is illegal for " in single_leg  # marker stripped from the name
+    assert "opponents body. (**)" not in single_leg and "body (**)" not in single_leg
     assert single_leg.endswith(
         "Table footnote (**): Although it is a prohibited technique, "
         "the athlete will not be penalized."
     )
+
+
+# --- plain-language divisions (Q30: heel hook read as legal in gi) -----------------
+
+GI_BROWN_BLACK = PLAIN_DIVISIONS["Adult to Master 7 (brown & black belts) except Adult No Gi"]
+NO_GI_BROWN_BLACK = PLAIN_DIVISIONS[NO_GI_COLUMN]
+
+
+def _verdicts(text: str) -> dict[str, list[str]]:
+    """Map each division named in a chunk to every verdict stated for it."""
+    name = text.split(": ", 1)[1].split(". ", 1)[0]
+    found: dict[str, list[str]] = {}
+    for verdict in ("illegal", "legal"):
+        for division in PLAIN_DIVISIONS.values():
+            if f"{name} is {verdict} for {division}." in text:
+                found.setdefault(division, []).append(verdict)
+    return found
+
+
+@pytest.mark.parametrize("row", [17, 19])  # heel hook, knee reaping
+def test_no_gi_only_rows_state_illegal_in_gi_for_adult_brown_and_black(row):
+    table = load_illegal_moves()
+    text = table_chunks(table)[row - 1].text
+    assert GI_BROWN_BLACK.startswith("Adult to Master 7 brown and black belts in gi")
+    name = text.split(": ", 1)[1].split(". ", 1)[0]
+    assert f"{name} is illegal for {GI_BROWN_BLACK}." in text
+    assert f"{name} is legal for {NO_GI_BROWN_BLACK}." in text
+    assert _verdicts(text)[GI_BROWN_BLACK] == ["illegal"]
+
+
+def test_calf_slicer_states_legal_in_gi_for_adult_brown_and_black():
+    # Regression: the model answered that the calf slicer is illegal in gi, taking the
+    # verdict from other retrieved rows; every verdict now names its own move.
+    text = table_chunks(load_illegal_moves())[12].text
+    assert f"Calf slicer is legal for {GI_BROWN_BLACK}." in text
+    assert f"is illegal for {GI_BROWN_BLACK}" not in text
+
+
+def test_every_chunk_states_each_division_once_with_its_move_name():
+    table = load_illegal_moves()
+    for move, chunk in zip(table.moves, table_chunks(table), strict=True):
+        found = _verdicts(chunk.text)
+        where = f"row {move.row}"
+        assert set(found) == set(PLAIN_DIVISIONS.values()), f"{where}: divisions not all named"
+        for column in table.columns:
+            expected = "illegal" if column in move.illegal_for else "legal"
+            assert found[PLAIN_DIVISIONS[column]] == [expected], f"{where}: {column}"
+        # No bare, move-less lists that could be read as another row's verdict.
+        assert "illegal for:" not in chunk.text and "legal for:" not in chunk.text
+
+
+def test_plain_division_names_have_no_negation():
+    for name in PLAIN_DIVISIONS.values():
+        assert "except" not in name.lower()
+        assert " not " not in f" {name.lower()} "
+
+
+def test_column_without_plain_name_is_rejected(real_data):
+    old = real_data["columns"][5]
+    real_data["columns"][5] = "Adult (brown & black belts) NoGi"
+    for m in real_data["moves"]:
+        for side in ("illegal_for", "legal_for"):
+            m[side] = [real_data["columns"][5] if c == old else c for c in m[side]]
+    with pytest.raises(IllegalMovesError, match="without a plain-language name"):
+        parse_illegal_moves(real_data)

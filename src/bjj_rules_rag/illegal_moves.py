@@ -34,7 +34,25 @@ TABLE_SECTION = (
     "> TABLE: Technical Fouls – Illegal Moves"
 )
 CHUNK_PREFIX = "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M)"
-LIST_SEP = "; "
+
+# Plain-language names for the table's column labels, used in chunk text. The rulebook
+# label "... (brown & black belts) except Adult No Gi" defines the gi division by
+# negation, and "brown & black belts" then appears on both the illegal and the legal
+# side of a row; the model has read that as permission (heel hook in gi). These names
+# state every division positively. The JSON keeps the rulebook labels unchanged.
+NO_GI_COLUMN = "Adult (brown & black belts) No Gi"
+PLAIN_DIVISIONS = {
+    "4 to 12 years old": "athletes 4 to 12 years old",
+    "13 to 15 years old": "athletes 13 to 15 years old",
+    "16 & 17 years old (all ranks) and white belts (Adult to Master 7)": (
+        "athletes 16 and 17 years old (all ranks) and Adult to Master 7 white belts"
+    ),
+    "Adult to Master 7 (blue & purple belts)": "Adult to Master 7 blue and purple belts",
+    "Adult to Master 7 (brown & black belts) except Adult No Gi": (
+        "Adult to Master 7 brown and black belts in gi, and Master brown and black belts in no-gi"
+    ),
+    NO_GI_COLUMN: "Adult brown and black belts in no-gi",
+}
 
 
 class IllegalMovesError(ValueError):
@@ -136,6 +154,8 @@ def validate(
         errors.append(f"expected {expected_columns} columns, found {len(table.columns)}")
     if len(columns) != len(table.columns):
         errors.append("columns contain duplicates")
+    if unnamed := [c for c in table.columns if c not in PLAIN_DIVISIONS]:
+        errors.append(f"columns without a plain-language name in PLAIN_DIVISIONS: {unnamed}")
 
     if len(table.moves) != expected_moves:
         errors.append(f"expected {expected_moves} moves, found {len(table.moves)}")
@@ -186,9 +206,13 @@ def table_chunks(table: IllegalMovesTable) -> list[RuleChunk]:
 
 
 def move_chunk_text(move: IllegalMove, table: IllegalMovesTable) -> str:
-    """Self-contained sentence(s) stating where a move is illegal and legal.
+    """Self-contained sentences stating, per division, whether a move is illegal or legal.
 
-    Divisions are listed in table column order, whatever order the JSON uses.
+    One sentence per division, in table column order (whatever order the JSON uses),
+    each naming the move and using the division's plain-language name (PLAIN_DIVISIONS;
+    unknown labels are used as-is). Several move chunks reach the generator together and
+    share division names; a bare list ("illegal for: A; B") was read as another move's
+    verdict, while "<move> is legal for <division>" carries the move with the verdict.
     """
     footnotes = [f for f in table.footnotes if move.row in f.rows]
     name = move.move
@@ -196,25 +220,10 @@ def move_chunk_text(move: IllegalMove, table: IllegalMovesTable) -> str:
         name = name.replace(_marker_tag(f.marker), "")
     name = name.strip().rstrip(".")
 
-    illegal = [c for c in table.columns if c in move.illegal_for]
-    legal = [c for c in table.columns if c in move.legal_for]
-    prefix = f"{CHUNK_PREFIX}, row {move.row}: {name}"
-
-    if not legal:
-        text = (
-            f"{prefix} is illegal for all {len(illegal)} divisions in the table: "
-            f"{LIST_SEP.join(illegal)}. It is not legal for any division."
-        )
-    elif not illegal:
-        text = (
-            f"{prefix} is not illegal for any division in the table. It is legal for all "
-            f"{len(legal)} divisions: {LIST_SEP.join(legal)}."
-        )
-    else:
-        text = (
-            f"{prefix} is illegal for: {LIST_SEP.join(illegal)}. "
-            f"It is legal for: {LIST_SEP.join(legal)}."
-        )
+    text = f"{CHUNK_PREFIX}, row {move.row}: {name}."
+    for column in table.columns:
+        verdict = "illegal" if column in move.illegal_for else "legal"
+        text += f" {name} is {verdict} for {PLAIN_DIVISIONS.get(column, column)}."
 
     for f in footnotes:
         text += f" Table footnote ({f.marker}): {f.text}"
