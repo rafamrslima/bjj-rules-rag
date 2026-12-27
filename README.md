@@ -36,7 +36,7 @@ question ──► query embedding ──► dense retrieval (top 20) ──► 
                                                          LLM generation with citations ◄┘
 ```
 
-**Ingestion.** The source is the official IBJJF Rules Book PDF (`2024JUN_IBJJF_Rules_EN.pdf`, June 2024). Text is extracted with `pdftotext -layout` (Poppler) and normalized into `IBJJF_RULES.txt`: repeated page headers and footers are removed, wrapped lines are rejoined, and every rule number is placed directly before its text, because the citations depend on them. Page numbers are not kept. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line. The per-division legality marks in the illegal-moves table are graphical (red dots), so they are lost in extraction; that matrix (26 moves × 6 age/belt divisions) is instead transcribed by hand into [`data/illegal_moves.json`](data/illegal_moves.json) and ingested as structured data (see Chunking).
+**Ingestion.** The source is the official IBJJF Rules Book PDF (`2024JUN_IBJJF_Rules_EN.pdf`, June 2024, version 6.1). `bjj-prepare` extracts it with [pdfminer.six](https://github.com/pdfminer/pdfminer.six) and normalizes it into `IBJJF_RULES.txt` ([`src/bjj_rules_rag/prepare.py`](src/bjj_rules_rag/prepare.py)): it first checks the edition markers printed in the PDF and refuses any other edition, then drops the running page footer and page numbers, rejoins wrapped lines (undoing line-end hyphenation), and places every rule number directly before its text, because the citations depend on them. The output is deterministic: the same PDF always gives a byte-identical file. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line. The per-division legality marks in the illegal-moves table are graphical (red dots), so they are lost in extraction; that matrix (26 moves × 6 age/belt divisions) is instead transcribed by hand into [`data/illegal_moves.json`](data/illegal_moves.json) and ingested as structured data (see Chunking).
 
 **Chunking.** Chunks follow the document's own structure: the parser tracks the ruleset's three booklets (Rules Book, General Competition Guidelines, Competition Format Manual), their articles and their numbered rules, and makes one chunk per numbered rule, with lettered sub-items (`A)`, `B)`, …) as chunks of their own. Short heading lines such as `6.2.2 Serious Fouls` are folded into the section label of the chunks under them instead of becoming chunks. Rules longer than 1,500 characters are split at line boundaries into evenly sized parts (labelled `part n/m`), with no overlap. The result is 268 text chunks. `bjj-ingest` then adds one chunk per row of the illegal-moves table, generated from `data/illegal_moves.json` (26 chunks, 294 in total). The data file is validated before anything is written (exactly 26 moves, every move covering all 6 divisions exactly once, 100 illegal marks in total), and each chunk is self-contained, with one verdict per division that names the move and uses a plain division name without negation, such as "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 17: Heel hook. … Heel hook is illegal for Adult to Master 7 brown and black belts in gi, and Master brown and black belts in no-gi. Heel hook is legal for Adult brown and black belts in no-gi.", including the table footnote where one applies. Rulebooks are written as numbered articles that are meant to be read on their own, so structure-aware chunking keeps a rule and its exceptions together better than fixed-size windows do. Each chunk carries a `source_section` label with its fully qualified position, for example `RULES BOOK > ARTICLE 4 – POINT SCORING POSITIONS > 4.4 Mount and Back Mount (4 points) > 4.4.1`, which is what the citations are built from.
 
@@ -110,7 +110,7 @@ Raw result CSVs are gitignored because their `retrieved_contexts` column holds v
 ## Tech stack
 
 - **Language:** Python 3.13, managed with [uv](https://docs.astral.sh/uv/)
-- **PDF parsing:** `pdftotext -layout` (Poppler), plus text normalization
+- **PDF parsing:** [pdfminer.six](https://github.com/pdfminer/pdfminer.six) (pure Python), plus text normalization (`bjj-prepare`)
 - **Embeddings:** `nomic-embed-text` (768 dimensions)
 - **Vector store:** pgvector 0.8.6 on PostgreSQL 17
 - **Keyword search:** none yet (dense retrieval only)
@@ -118,8 +118,8 @@ Raw result CSVs are gitignored because their `retrieved_contexts` column holds v
 - **LLM:** `gpt-4o-mini` via the OpenAI API for generation; local inference via [Ollama](https://ollama.com) for embeddings
 - **Orchestration:** plain Python, no framework
 - **Evaluation:** RAGAS 0.3.1, with `gpt-4o` via the OpenAI API as the judge
-- **Interface:** CLI (`bjj-ingest`, `bjj-ask`)
-- **Infrastructure:** Docker (a single pgvector container)
+- **Interface:** CLI (`bjj-prepare`, `bjj-ingest`, `bjj-ask`)
+- **Infrastructure:** Docker Compose (a single pgvector container)
 
 ## Setup
 
@@ -130,37 +130,38 @@ Raw result CSVs are gitignored because their `retrieved_contexts` column holds v
 - [Ollama](https://ollama.com), for local embeddings
 - An OpenAI API key, for generation
 
-### Running locally with Ollama
+### Reproduce it yourself
+
+The rulebook PDF and the text extracted from it are **not in this repository**: the rulebook is the property of the IBJJF. What the repository ships is the extraction process. You download the official PDF yourself, and `bjj-prepare` turns it into `IBJJF_RULES.txt` on your machine. Both files are gitignored.
+
+[`data/illegal_moves.json`](data/illegal_moves.json) is committed. It is factual data, the legality matrix of the illegal-moves table (which move is illegal for which division), transcribed by hand from the IBJJF Rules Book, June 2024, "TABLE: Technical Fouls – Illegal Moves" (p. 29, rule 6.2.3 M). The source is cited in the file itself.
 
 Embeddings run on your machine through Ollama; generation calls the OpenAI API, so an `OPENAI_API_KEY` is required.
 
-```bash
-git clone https://github.com/rafamrslima/bjj-rules-rag.git
-cd bjj-rules-rag
+1. **Download the rulebook.** Get the English Rules Book, June 2024 (version 6.1), from the IBJJF at <https://ibjjf.com/books-videos> and save it, for example as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root. `bjj-prepare` checks the edition markers in the PDF and refuses any other edition, because the golden set and the illegal-moves data were built against this one.
 
-# Pull local models
-ollama pull nomic-embed-text
+2. **Configure and start the vector store.**
 
-# Configure
-cp .env.example .env   # set POSTGRES_PASSWORD, DATABASE_URL and OPENAI_API_KEY
+   ```bash
+   git clone https://github.com/rafamrslima/bjj-rules-rag.git
+   cd bjj-rules-rag
+   cp .env.example .env    # set POSTGRES_PASSWORD, the same password in DATABASE_URL, and OPENAI_API_KEY
+   docker compose up -d    # Postgres 17 + pgvector on localhost:5433; creates the rules table on first start
+   ollama pull nomic-embed-text
+   ```
 
-# Start the vector store (creates the rules table on first start)
-docker build -t bjj-rules-db .
-docker run -d --name bjj-rules-db \
-  --env-file .env \
-  -p 5433:5432 \
-  -v bjj-rules-pgdata:/var/lib/postgresql/data \
-  bjj-rules-db
+3. **Install, extract, ingest, ask.**
 
-# Ingest the ruleset (reads IBJJF_RULES.txt and data/illegal_moves.json; safe to re-run,
-# it replaces the whole corpus in one transaction)
-uv run bjj-ingest
+   ```bash
+   uv sync
+   uv run bjj-prepare 2024JUN_IBJJF_Rules_EN.pdf   # writes IBJJF_RULES.txt
+   uv run bjj-ingest                                # 268 text chunks + 26 illegal-moves chunks = 294
+   uv run bjj-ask "Is a heel hook legal for an adult brown belt in no-gi?"
+   ```
 
-# Ask a question
-uv run bjj-ask "Is slamming allowed?"
-```
+`bjj-prepare` writes nothing if the PDF is missing, unreadable or a different edition, and it writes the output in one atomic rename, so it never leaves a partial file. It will not replace an existing `IBJJF_RULES.txt` with different content unless you pass `--force` (or `-o other.txt` to write elsewhere). `bjj-ingest` is safe to re-run: it reads `IBJJF_RULES.txt` and `data/illegal_moves.json` and replaces the whole corpus in one transaction.
 
-The rulebook is not included in this repository. Download the official PDF from IBJJF yourself (https://ibjjf.com/books-videos), save it as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root, and extract it to `IBJJF_RULES.txt` with `pdftotext -layout` followed by the normalization described under Ingestion. Both files are gitignored.
+The corpus used for the published evaluation was extracted before `bjj-prepare` existed. On the same PDF, `bjj-prepare` reproduces it with the same 268 text chunks and identical section labels. 262 chunks are byte-identical. The other 6 differ only in figure and table text: line breaks between the rows of the points table, the order of the scoreboard labels, two "m² AREA" figure labels, one row of figure numbers, and a stray space before a full stop. The text of every rule is the same.
 
 ### Using a hosted model
 
