@@ -70,4 +70,5 @@ def user_query(prompt: str, rerank: bool = True) -> QueryResult:
     return {
         "response": answer,
         "retrieved_contexts": [chunk.chunk_text for chunk in results],
+        "retrieved_sections": [chunk.source_section for chunk in results],
     }

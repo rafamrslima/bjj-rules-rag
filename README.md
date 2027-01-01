@@ -9,7 +9,8 @@ Q: How close to the crease of the wrist must an athlete's Gi sleeve reach when t
 A: An athlete's Gi sleeve must come to no more than 2 cm from the athlete's wrist when the arm is extended
    straight parallel to the ground (8.1.7).
 
-   Sources: 8.1.7
+   Sources:
+   [1] RULES BOOK > ARTICLE 8 – OBLIGATIONS, BANS, AND DEMANDS > 8.1 Gis and Uniforms > 8.1.7
 ```
 
 ## Why RAG
@@ -48,7 +49,7 @@ question ──► query embedding ──► dense retrieval (top 20) ──► 
 
 **Reranking.** Candidates are reranked with the `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder (via sentence-transformers) and the top 10 go to the generator. The cross-encoder reads the query and passage together, which fixes the most common failure of the first stage: passages that share vocabulary with the question but concern a different division or situation.
 
-**Generation.** `gpt-4o-mini` (OpenAI API, temperature 0) is told to answer only from the supplied passages, to cite each claim by its rule number (for example `(4.1.1)`) and to end with a `Sources:` line, and to say the ruleset does not address the question when the passages do not support an answer. Citations are not yet validated automatically.
+**Generation.** `gpt-4o-mini` (OpenAI API, temperature 0) is told to answer only from the supplied passages, to cite each claim by its rule number (for example `(4.1.1)`) and to end with a `Sources:` line, and to say the ruleset does not address the question when the passages do not support an answer. `bjj-ask` replaces that line with the full `source_section` of each cited chunk, in order of first citation, and names any cited source that matches no retrieved chunk. Whether a cited rule actually supports the claim is not yet validated automatically.
 
 ## Evaluation
 

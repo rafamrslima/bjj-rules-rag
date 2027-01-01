@@ -36,3 +36,5 @@ class RuleMatch:
 class QueryResult(TypedDict):
     response: str
     retrieved_contexts: list[str]
+    # source_section of each retrieved chunk, in the order the model saw them ([1], [2], …)
+    retrieved_sections: list[str]

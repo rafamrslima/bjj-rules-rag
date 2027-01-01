@@ -13,13 +13,15 @@ from bjj_rules_rag.illegal_moves import (
 from bjj_rules_rag.models import Rule, RuleChunk
 from bjj_rules_rag.ollama_embed import embed_text
 from bjj_rules_rag.repositories.rules_repo import replace_all_rules
+from bjj_rules_rag.sources import format_answer
 
 
 def ask() -> None:
     if len(sys.argv) < 2:
         print('Usage: bjj-ask "your question"')
         sys.exit(1)
-    print(user_query(" ".join(sys.argv[1:]))["response"])
+    result = user_query(" ".join(sys.argv[1:]))
+    print(format_answer(result["response"], result["retrieved_sections"]))
 
 
 def build_corpus(
