@@ -1,5 +1,5 @@
 {
-  "source": "IBJJF Rules Book June 2024, TABLE: Technical Fouls - Illegal Moves (p. 29)",
+  "source": "IBJJF Rules Book November 2026 (version 7.0), rule 6.2.3 N, TABLE: Technical Fouls - Illegal Moves (p. 29)",
   "notes": [
     "A red dot in the table means the move is illegal for that column; no dot means not prohibited by this table.",
     "(**) Row 11: although it is a prohibited technique, the athlete will not be penalized (table footnote).",
@@ -22,9 +22,9 @@
   "columns": [
     "4 to 12 years old",
     "13 to 15 years old",
-    "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-    "Adult to Master 7 (blue & purple belts)",
-    "Adult to Master 7 (brown & black belts) except Adult No Gi",
+    "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+    "Adult to Master 8 (blue & purple belts)",
+    "Adult to Master 8 (brown & black belts) except Adult No Gi",
     "Adult (brown & black belts) No Gi"
   ],
   "moves": [
@@ -36,9 +36,9 @@
       ],
       "legal_for": [
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
@@ -50,93 +50,93 @@
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 3,
-      "move": "Straight foot lock",
-      "illegal_for": [
-        "4 to 12 years old",
-        "13 to 15 years old"
-      ],
-      "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
-        "Adult (brown & black belts) No Gi"
-      ]
-    },
-    {
-      "row": 4,
       "move": "Forearm choke using the sleeve (Ezequiel choke)",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
-      "row": 5,
+      "row": 4,
       "move": "Frontal guillotine choke",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
-      "row": 6,
+      "row": 5,
       "move": "Omoplata",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
-      "row": 7,
+      "row": 6,
       "move": "Triangle (pulling head)",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
-      "row": 8,
+      "row": 7,
       "move": "Arm triangle",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old"
       ],
       "legal_for": [
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
+        "Adult (brown & black belts) No Gi"
+      ]
+    },
+    {
+      "row": 8,
+      "move": "Straight foot lock",
+      "illegal_for": [
+        "4 to 12 years old",
+        "13 to 15 years old",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)"
+      ],
+      "legal_for": [
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
@@ -146,11 +146,11 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)"
       ],
       "legal_for": [
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
@@ -160,11 +160,11 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)"
       ],
       "legal_for": [
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
@@ -174,81 +174,81 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)"
       ],
       "legal_for": [
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 12,
-      "move": "Bicep slicer",
+      "move": "In straight foot lock, turning in the direction of foot not under attack.",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)"
       ],
       "legal_for": [
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 13,
-      "move": "Calf slicer",
+      "move": "Bicep slicer",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)"
       ],
       "legal_for": [
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 14,
-      "move": "Knee bar",
+      "move": "Calf slicer",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)"
       ],
       "legal_for": [
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 15,
-      "move": "Toe hold",
+      "move": "Knee bar",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)"
       ],
       "legal_for": [
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
     {
       "row": 16,
-      "move": "In straight foot lock, turning in the direction of foot not under attack.",
+      "move": "Toe hold",
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)"
       ],
       "legal_for": [
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ]
     },
@@ -258,9 +258,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi"
       ],
       "legal_for": [
         "Adult (brown & black belts) No Gi"
@@ -272,9 +272,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi"
       ],
       "legal_for": [
         "Adult (brown & black belts) No Gi"
@@ -286,9 +286,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi"
       ],
       "legal_for": [
         "Adult (brown & black belts) No Gi"
@@ -300,9 +300,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi"
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi"
       ],
       "legal_for": [
         "Adult (brown & black belts) No Gi"
@@ -314,9 +314,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []
@@ -327,9 +327,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []
@@ -340,9 +340,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []
@@ -353,9 +353,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []
@@ -366,9 +366,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []
@@ -379,9 +379,9 @@
       "illegal_for": [
         "4 to 12 years old",
         "13 to 15 years old",
-        "16 & 17 years old (all ranks) and white belts (Adult to Master 7)",
-        "Adult to Master 7 (blue & purple belts)",
-        "Adult to Master 7 (brown & black belts) except Adult No Gi",
+        "16 & 17 years old (all ranks) and white belts (Adult to Master 8)",
+        "Adult to Master 8 (blue & purple belts)",
+        "Adult to Master 8 (brown & black belts) except Adult No Gi",
         "Adult (brown & black belts) No Gi"
       ],
       "legal_for": []

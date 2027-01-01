@@ -10,10 +10,14 @@ Pipeline (every stage after the first is a pure function, testable without a PDF
 2. `build_lines`   characters -> visual lines, grouped by vertical overlap; spaces come
                    from horizontal gaps, and wide gaps split a line into segments
                    (table cells, side-by-side figure labels)
+   `reattach_rule_numbers` moves a rule number that a page break separated from its
+                   heading back in front of that heading
 3. `build_blocks`  lines -> blocks, split where the vertical gap between lines is large
 4. `normalize`     blocks -> output lines: rejoin wrapped lines, undo line-end
                    hyphenation, keep table rows one per line, put each rule number on
                    the same line as its text
+
+The PDF must be one of the supported `EDITIONS`; the first output line names which one.
 """
 
 from __future__ import annotations
@@ -24,7 +28,7 @@ import re
 import sys
 import tempfile
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 # Same location as app.RULES_PATH (not imported: app pulls in the reranker and torch).
@@ -32,17 +36,40 @@ RULES_PATH = Path(__file__).resolve().parents[2] / "IBJJF_RULES.txt"
 
 # --- edition check ------------------------------------------------------------------
 
-# Text that must appear in the PDF for it to be the edition this corpus, the golden
-# set and data/illegal_moves.json were built against. Every page footer of the June
-# 2024 file reads "VERSION 6.1 2024©ALL RIGHTS RESERVED"; its back cover says
-# "VERSION 6.2". Both are required, so a re-issue that changes either is rejected.
-EDITION_MARKERS: tuple[str, ...] = (
-    "JUN.2024",
-    "JUNE 2024",
-    "VERSION 6.1 2024©ALL RIGHTS RESERVED",
-    "VERSION 6.2",
+
+@dataclass(frozen=True)
+class Edition:
+    """A supported rulebook edition and the lines that must all be printed in its PDF."""
+
+    name: str
+    markers: tuple[str, ...]
+
+
+# v7.0 is the current edition. v6.1 stays supported because the published evaluation
+# and the golden set were built against it. In both PDFs the markers are the cover date,
+# the back-cover date, the footer of every page and the back-cover version (which for
+# the June 2024 file really is "6.2"). All are required, so a re-issue that changes any
+# of them is rejected.
+EDITIONS: tuple[Edition, ...] = (
+    Edition(
+        name="IBJJF Rules Book, June 2024 (version 6.1)",
+        markers=(
+            "JUN.2024",
+            "JUNE 2024",
+            "VERSION 6.1 2024©ALL RIGHTS RESERVED",
+            "VERSION 6.2",
+        ),
+    ),
+    Edition(
+        name="IBJJF Rules Book, November 2026 (version 7.0)",
+        markers=(
+            "NOV 2026",
+            "NOVEMBER 2026",
+            "VERSION 7.0 2026©ALL RIGHTS RESERVED",
+            "VERSION 7.0",
+        ),
+    ),
 )
-EXPECTED_EDITION = "IBJJF Rules Book, June 2024 (version 6.1)"
 DOWNLOAD_URL = "https://ibjjf.com/books-videos"
 
 
@@ -51,20 +78,39 @@ class PrepareError(Exception):
 
 
 class EditionError(PrepareError):
-    """The PDF is readable but is not the expected edition of the rulebook."""
+    """The PDF is readable but is not a supported edition of the rulebook."""
 
 
-def check_edition(text: str) -> None:
-    """Raise EditionError unless every edition marker appears in the extracted text."""
-    missing = [m for m in EDITION_MARKERS if m not in text]
-    if missing:
-        found = sorted(set(re.findall(r"VERSION \d+(?:\.\d+)*", text)))
+def check_edition(text: str) -> Edition:
+    """Return the one edition whose markers all appear in the text; else EditionError.
+
+    Markers must match whole lines: "VERSION 7.0" (back cover) is also the start of the
+    v7.0 page footer, so a substring match could not tell that the back cover is missing.
+    """
+    lines = set(text.splitlines())
+    matches = [e for e in EDITIONS if lines.issuperset(e.markers)]
+    if len(matches) == 1:
+        return matches[0]
+    if matches:
         raise EditionError(
-            f"this PDF is not the {EXPECTED_EDITION}.\n"
-            f"Missing edition markers: {', '.join(repr(m) for m in missing)}.\n"
-            f"Version strings found in the PDF: {', '.join(found) or 'none'}.\n"
-            f"Download the June 2024 Rules Book (English) from {DOWNLOAD_URL}."
+            "this PDF carries the markers of more than one edition: "
+            f"{'; '.join(e.name for e in matches)}."
         )
+    missing = "\n".join(
+        f"  {e.name}: {', '.join(repr(m) for m in e.markers if m not in lines)}" for e in EDITIONS
+    )
+    found = sorted(set(re.findall(r"VERSION \d+(?:\.\d+)*", text)))
+    raise EditionError(
+        "this PDF is not a supported edition of the IBJJF Rules Book.\n"
+        f"Missing edition markers, by supported edition:\n{missing}\n"
+        f"Version strings found in the PDF: {', '.join(found) or 'none'}.\n"
+        f"Download a supported edition (English) from {DOWNLOAD_URL}."
+    )
+
+
+def edition_header(edition: Edition) -> str:
+    """First line of the output. It precedes every section, so chunk_rules skips it."""
+    return f"Edition: {edition.name}\n"
 
 
 # --- characters -> lines ------------------------------------------------------------
@@ -327,12 +373,53 @@ def _normalize_block(block: Sequence[Line]) -> list[str]:
     return out
 
 
+def _is_detached_number(page: Sequence[Line], i: int) -> bool:
+    """Line `i` starts with a rule number that has no text of its own: what follows on
+    the line is a separate segment (figure labels), or nothing follows on the page."""
+    line = page[i]
+    bare = RULE_NUMBER.match(line.segments[0].text) is not None
+    return bare and (line.is_row or i == len(page) - 1)
+
+
+def _heading_awaits_number(page: Sequence[Line], number: str) -> bool:
+    """The page opens with an unnumbered heading, and its first rule is a child of
+    `number` ("4.4" -> "4.4.1")."""
+    if not page or ITEM_START.match(page[0].text) or "ARTICLE " in page[0].text:
+        return False
+    numbers = (ln.segments[0].text.split(" ")[0] for ln in page)
+    first = next((n for n in numbers if RULE_NUMBER.match(n)), "")
+    return first.startswith(f"{number}.")
+
+
+def reattach_rule_numbers(pages: Iterable[Sequence[Line]]) -> list[list[Line]]:
+    """Rejoin rule numbers that a page break separated from their heading.
+
+    In the v7.0 PDF one number is printed in the margin of the page before its heading,
+    level with a row of figure labels. Left there, it would number the labels and the
+    text below them. It is moved only when the next page confirms the match.
+    """
+    out = [list(page) for page in pages]
+    for page, following in zip(out, out[1:], strict=False):
+        for i, line in enumerate(page):
+            number = line.segments[0].text
+            if _is_detached_number(page, i) and _heading_awaits_number(following, number):
+                first, *rest = following[0].segments
+                heading = replace(first, text=f"{number} {first.text}")
+                following[0] = replace(following[0], segments=(heading, *rest))
+                if line.is_row:
+                    page[i] = replace(line, segments=line.segments[1:])
+                else:
+                    del page[i]
+                break
+    return out
+
+
 def render(pages: Sequence[Sequence[Char]]) -> str:
-    """Characters of every page -> the full IBJJF_RULES.txt content."""
+    """Characters of every page -> the IBJJF_RULES.txt content below the edition line."""
+    bodies = [build_lines(c for c in chars if c.y0 >= FOOTER_TOP) for chars in pages]
     out: list[str] = []
-    for chars in pages:
-        body = [c for c in chars if c.y0 >= FOOTER_TOP]
-        out.extend(normalize(build_blocks(build_lines(body))))
+    for lines in reattach_rule_numbers(bodies):
+        out.extend(normalize(build_blocks(lines)))
     return "\n".join(out) + "\n"
 
 
@@ -401,8 +488,8 @@ def prepare(pdf_path: Path, out_path: Path, force: bool = False) -> str:
     rules file is never overwritten by accident.
     """
     pages = read_pdf(pdf_path)
-    check_edition(full_text(pages))
-    text = render(pages)
+    edition = check_edition(full_text(pages))
+    text = edition_header(edition) + render(pages)
     if not force and out_path.exists() and out_path.read_bytes() != text.encode("utf-8"):
         raise PrepareError(
             f"{out_path} already exists with different content; "
@@ -415,8 +502,8 @@ def prepare(pdf_path: Path, out_path: Path, force: bool = False) -> str:
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="bjj-prepare",
-        description=f"Extract the official {EXPECTED_EDITION} PDF into the plain-text "
-        "file that bjj-ingest reads.",
+        description="Extract the official IBJJF Rules Book PDF into the plain-text file "
+        f"that bjj-ingest reads. Supported editions: {'; '.join(e.name for e in EDITIONS)}.",
     )
     parser.add_argument("pdf", type=Path, help="path to the official IBJJF Rules Book PDF")
     parser.add_argument(
@@ -436,4 +523,5 @@ def main(argv: Sequence[str] | None = None) -> None:
         text = prepare(args.pdf, args.output, force=args.force)
     except PrepareError as exc:
         sys.exit(f"bjj-prepare: {exc}\nNothing was written.")
-    print(f"Wrote {args.output} ({len(text.splitlines())} lines).")
+    lines = text.splitlines()
+    print(f"Wrote {args.output} ({len(lines)} lines). {lines[0]}")

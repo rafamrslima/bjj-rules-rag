@@ -1,4 +1,4 @@
-"""The IBJJF illegal-moves table (Rules Book, 6.2.3 M) as structured data.
+"""The IBJJF illegal-moves table (Rules Book November 2026, 6.2.3 N) as structured data.
 
 The rulebook PDF marks legality with red dots in a 26-move x 6-division matrix. Those
 marks do not survive text extraction, so the matrix was transcribed by hand into
@@ -28,12 +28,12 @@ EXPECTED_COLUMNS = 6
 EXPECTED_MOVES = 26
 EXPECTED_ILLEGAL_MARKS = 100
 
-# Same labels as the text chunks of rule 6.2.3 M), which introduces the table.
+# Same labels as the text chunks of rule 6.2.3 N), which introduces the table.
 TABLE_SECTION = (
-    "RULES BOOK > ARTICLE 6 – FOULS > 6.2 Technical Penalties > 6.2.3 Severe Foul > M) "
+    "RULES BOOK > ARTICLE 6 – FOULS > 6.2 Technical Penalties > 6.2.3 Severe Foul > N) "
     "> TABLE: Technical Fouls – Illegal Moves"
 )
-CHUNK_PREFIX = "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M)"
+CHUNK_PREFIX = "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N)"
 
 # Plain-language names for the table's column labels, used in chunk text. The rulebook
 # label "... (brown & black belts) except Adult No Gi" defines the gi division by
@@ -44,12 +44,12 @@ NO_GI_COLUMN = "Adult (brown & black belts) No Gi"
 PLAIN_DIVISIONS = {
     "4 to 12 years old": "athletes 4 to 12 years old",
     "13 to 15 years old": "athletes 13 to 15 years old",
-    "16 & 17 years old (all ranks) and white belts (Adult to Master 7)": (
-        "athletes 16 and 17 years old (all ranks) and Adult to Master 7 white belts"
+    "16 & 17 years old (all ranks) and white belts (Adult to Master 8)": (
+        "athletes 16 and 17 years old (all ranks) and Adult to Master 8 white belts"
     ),
-    "Adult to Master 7 (blue & purple belts)": "Adult to Master 7 blue and purple belts",
-    "Adult to Master 7 (brown & black belts) except Adult No Gi": (
-        "Adult to Master 7 brown and black belts in gi, and Master brown and black belts in no-gi"
+    "Adult to Master 8 (blue & purple belts)": "Adult to Master 8 blue and purple belts",
+    "Adult to Master 8 (brown & black belts) except Adult No Gi": (
+        "Adult to Master 8 brown and black belts in gi, and Master brown and black belts in no-gi"
     ),
     NO_GI_COLUMN: "Adult brown and black belts in no-gi",
 }

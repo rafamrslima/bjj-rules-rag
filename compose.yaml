@@ -1,0 +1,28 @@
+# Postgres 17 + pgvector for bjj-rules-rag.
+#
+#   cp .env.example .env    # then set POSTGRES_PASSWORD and the same password in DATABASE_URL
+#   docker compose up -d
+#
+# The image is built from ./Dockerfile, which creates the `rules` table on first start.
+# Settings come from .env (Compose reads it automatically). The application itself only
+# reads DATABASE_URL, which must point at the host port published below, for example
+# postgresql://postgres:<password>@localhost:5433/bjj_rules
+services:
+  db:
+    build: .
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-bjj_rules}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

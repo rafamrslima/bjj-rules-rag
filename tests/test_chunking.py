@@ -10,7 +10,6 @@ import pytest
 
 from bjj_rules_rag.chunking import (
     BOOKLETS,
-    END_MARKER,
     HEADING_MAX_CHARS,
     KEEP_WITH_PREVIOUS,
     MAX_UNIT_CHARS,
@@ -228,7 +227,7 @@ def test_heading_detection_looks_past_text_lines():
     ]
 
 
-# --- dropped lines and END_MARKER ------------------------------------------
+# --- dropped lines and the end marker ------------------------------------------
 
 
 def test_blank_lines_and_figure_labels_are_dropped():
@@ -252,7 +251,13 @@ def test_lines_are_stripped():
 
 
 @pytest.mark.parametrize(
-    "marker_line", [END_MARKER, END_MARKER + " SAMPLE FOOTER", "   " + END_MARKER]
+    "marker_line",
+    [
+        "2014-2024©INTERNATIONAL BRAZILIAN",  # v6.1 back cover
+        "2014-2026©INTERNATIONAL BRAZILIAN",  # v7.0 back cover: only the year differs
+        "2014-2026©INTERNATIONAL BRAZILIAN SAMPLE FOOTER",
+        "   2014-2026©INTERNATIONAL BRAZILIAN",
+    ],
 )
 def test_parsing_stops_at_end_marker(marker_line):
     content = doc(

@@ -46,9 +46,28 @@ def test_real_file_loads_and_matches_expected_shape():
     assert len(table.columns) == 6
     assert len(table.moves) == EXPECTED_MOVES == 26
     assert sum(len(m.illegal_for) for m in table.moves) == EXPECTED_ILLEGAL_MARKS == 100
-    assert table.source.startswith("IBJJF Rules Book June 2024")
+    assert table.source.startswith("IBJJF Rules Book November 2026 (version 7.0), rule 6.2.3 N")
     for m in table.moves:
         assert sorted([*m.illegal_for, *m.legal_for]) == sorted(table.columns)
+
+
+def test_real_file_marks_per_row():
+    # Illegal marks run from the youngest division rightwards without gaps, so a row's
+    # count fixes its divisions. Counts checked against the dots drawn in the v7.0 PDF.
+    table = load_illegal_moves()
+    assert [len(m.illegal_for) for m in table.moves] == (
+        [1] + [2] * 6 + [3] * 5 + [4] * 4 + [5] * 4 + [6] * 6
+    )
+    for m in table.moves[:20]:
+        assert set(m.illegal_for) == set(table.columns[: len(m.illegal_for)]), f"row {m.row}"
+
+
+def test_columns_end_at_master_8():
+    table = load_illegal_moves()
+    ranges = [c for c in table.columns if "Master" in c]
+    assert len(ranges) == 3
+    assert all("Adult to Master 8" in c for c in ranges)
+    assert not any("Master 7" in text for text in (*PLAIN_DIVISIONS, *PLAIN_DIVISIONS.values()))
 
 
 def test_real_file_keeps_row_11_footnote():
@@ -147,7 +166,7 @@ def test_partial_move_one_sentence_per_division_in_column_order():
     # JSON order is deliberately shuffled; output follows table column order.
     move = IllegalMove(1, "Demo lock", illegal_for=("Teens", "Kids"), legal_for=("Adults",))
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 1: Demo lock. "
+        "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 1: Demo lock. "
         "Demo lock is illegal for Kids. Demo lock is illegal for Teens. "
         "Demo lock is legal for Adults."
     )
@@ -156,7 +175,7 @@ def test_partial_move_one_sentence_per_division_in_column_order():
 def test_all_illegal_move():
     move = IllegalMove(2, "Demo slam", illegal_for=COLS, legal_for=())
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 2: Demo slam. "
+        "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 2: Demo slam. "
         "Demo slam is illegal for Kids. Demo slam is illegal for Teens. "
         "Demo slam is illegal for Adults."
     )
@@ -165,7 +184,7 @@ def test_all_illegal_move():
 def test_none_illegal_move():
     move = IllegalMove(3, "Demo hold", illegal_for=(), legal_for=COLS)
     assert move_chunk_text(move, _table(move)) == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 3: Demo hold. "
+        "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 3: Demo hold. "
         "Demo hold is legal for Kids. Demo hold is legal for Teens. "
         "Demo hold is legal for Adults."
     )
@@ -181,7 +200,7 @@ def test_footnote_is_appended_and_marker_removed_from_name():
     )
     text = move_chunk_text(move, _table(move, footnotes=footnotes))
     assert text == (
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 1: "
+        "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 1: "
         "Demo takedown with head outside. "
         "Demo takedown with head outside is illegal for Kids. "
         "Demo takedown with head outside is legal for Teens. "
@@ -209,10 +228,10 @@ def test_table_chunks_one_per_move_in_row_order_with_table_section():
     assert all(c.text.startswith("Illegal moves table") for c in chunks)
 
 
-def test_table_section_extends_the_corpus_label_for_rule_6_2_3_m():
+def test_table_section_extends_the_corpus_label_for_rule_6_2_3_n():
     # Must stay consistent with the text chunk that introduces the table.
     assert TABLE_SECTION.startswith(
-        "RULES BOOK > ARTICLE 6 – FOULS > 6.2 Technical Penalties > 6.2.3 Severe Foul > M)"
+        "RULES BOOK > ARTICLE 6 – FOULS > 6.2 Technical Penalties > 6.2.3 Severe Foul > N)"
     )
 
 
@@ -221,7 +240,7 @@ def test_real_table_chunks():
     assert len(chunks) == 26
     heel_hook = chunks[16].text
     assert heel_hook.startswith(
-        "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 17: Heel hook. "
+        "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 17: Heel hook. "
     )
     assert heel_hook.endswith("Heel hook is legal for Adult brown and black belts in no-gi.")
     single_leg = chunks[10].text
@@ -233,9 +252,36 @@ def test_real_table_chunks():
     )
 
 
+def test_real_chunks_cite_the_november_2026_book():
+    for chunk in table_chunks(load_illegal_moves()):
+        assert chunk.text.startswith(
+            "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row "
+        )
+        for outdated in ("6.2.3 M", "June 2024", "Master 7"):
+            assert outdated not in chunk.text
+        assert "> 6.2.3 Severe Foul > N) >" in chunk.source_section
+
+
+@pytest.mark.parametrize(
+    ("name", "verdict"),
+    [
+        ("Straight foot lock", "illegal"),  # changed in v7.0
+        ("Forearm choke using the sleeve (Ezequiel choke)", "legal"),
+    ],
+)
+def test_adult_white_belt_verdicts(name, verdict):
+    (text,) = [
+        c.text for c in table_chunks(load_illegal_moves()) if f": {name}. " in c.text
+    ]
+    division = "athletes 16 and 17 years old (all ranks) and Adult to Master 8 white belts"
+    other = "legal" if verdict == "illegal" else "illegal"
+    assert f"{name} is {verdict} for {division}." in text
+    assert f"{name} is {other} for {division}." not in text
+
+
 # --- plain-language divisions (Q30: heel hook read as legal in gi) -----------------
 
-GI_BROWN_BLACK = PLAIN_DIVISIONS["Adult to Master 7 (brown & black belts) except Adult No Gi"]
+GI_BROWN_BLACK = PLAIN_DIVISIONS["Adult to Master 8 (brown & black belts) except Adult No Gi"]
 NO_GI_BROWN_BLACK = PLAIN_DIVISIONS[NO_GI_COLUMN]
 
 
@@ -254,7 +300,7 @@ def _verdicts(text: str) -> dict[str, list[str]]:
 def test_no_gi_only_rows_state_illegal_in_gi_for_adult_brown_and_black(row):
     table = load_illegal_moves()
     text = table_chunks(table)[row - 1].text
-    assert GI_BROWN_BLACK.startswith("Adult to Master 7 brown and black belts in gi")
+    assert GI_BROWN_BLACK.startswith("Adult to Master 8 brown and black belts in gi")
     name = text.split(": ", 1)[1].split(". ", 1)[0]
     assert f"{name} is illegal for {GI_BROWN_BLACK}." in text
     assert f"{name} is legal for {NO_GI_BROWN_BLACK}." in text
@@ -264,7 +310,7 @@ def test_no_gi_only_rows_state_illegal_in_gi_for_adult_brown_and_black(row):
 def test_calf_slicer_states_legal_in_gi_for_adult_brown_and_black():
     # Regression: the model answered that the calf slicer is illegal in gi, taking the
     # verdict from other retrieved rows; every verdict now names its own move.
-    text = table_chunks(load_illegal_moves())[12].text
+    text = table_chunks(load_illegal_moves())[13].text
     assert f"Calf slicer is legal for {GI_BROWN_BLACK}." in text
     assert f"is illegal for {GI_BROWN_BLACK}" not in text
 

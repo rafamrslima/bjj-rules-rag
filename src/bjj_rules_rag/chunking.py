@@ -7,8 +7,9 @@ from bjj_rules_rag.models import RuleChunk
 BOOKLETS = frozenset(
     {"RULES BOOK", "GENERAL COMPETITION GUIDELINES", "COMPETITION FORMAT MANUAL"}
 )
-END_MARKER = "2014-2024©INTERNATIONAL BRAZILIAN"
 
+# First line of the back-cover credits; the closing year changes with each edition.
+END_MARKER_RE = re.compile(r"^2014-\d{4}©INTERNATIONAL BRAZILIAN")
 ARTICLE_RE = re.compile(r"^ARTICLE \d+\b")
 NUMBERED_RE = re.compile(r"^(\d+(?:\.\d+)+) ")
 LETTERED_RE = re.compile(r"^([A-Z])\) ")
@@ -42,7 +43,7 @@ def _classify(content: str) -> list[_Line]:
     lines: list[_Line] = []
     for raw in content.splitlines():
         text = raw.strip()
-        if text.startswith(END_MARKER):
+        if END_MARKER_RE.match(text):
             break
         # Blank lines and bare figure labels ("1 2", "4 5 6") carry no meaning.
         if not text or LABEL_ONLY_RE.match(text):

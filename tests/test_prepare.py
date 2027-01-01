@@ -14,7 +14,7 @@ from bjj_rules_rag import prepare as P
 from bjj_rules_rag.chunking import SECTION_SEP, chunk_rules
 from bjj_rules_rag.prepare import (
     BLOCK_GAP,
-    EDITION_MARKERS,
+    EDITIONS,
     FOOTER_TOP,
     Char,
     EditionError,
@@ -29,7 +29,9 @@ from bjj_rules_rag.prepare import (
 )
 
 FOOTER_MARKER = "VERSION 6.1 2024©ALL RIGHTS RESERVED"
-EDITION_TEXT = "\n".join(EDITION_MARKERS)
+V61, V70 = EDITIONS
+V61_HEADER = "Edition: IBJJF Rules Book, June 2024 (version 6.1)\n"
+V70_HEADER = "Edition: IBJJF Rules Book, November 2026 (version 7.0)\n"
 
 # --- helpers: synthetic characters -------------------------------------------------
 
@@ -240,28 +242,94 @@ def test_paragraphs_do_not_continue_across_pages():
     )
 
 
+# --- rule numbers detached from their heading by a page break ----------------------------
+
+
+def _detached_number_pages(
+    number: str = "7.4", heading: str = "Demo Heading (4 points)", child: str = "7.4.1"
+) -> list[list[Char]]:
+    """The number sits in the margin of page 1, level with a row of small figure labels
+    and above more text of rule 7.3; its heading is the first line of page 2."""
+    return [
+        line("7.3 Demo Hold (2 points)", 236, x=70)
+        + word_chars(number, 70, 200)
+        + word_chars("DEMO LABEL:", 130, 200, 7)
+        + word_chars("OTHER LABEL", 380, 200, 7)
+        + line("• Text that belongs to rule 7.3.", 80),
+        line(heading, 730)
+        + line(child, 718, x=70)
+        + line("When the demo athlete is on top.", 706),
+    ]
+
+
+def test_detached_rule_number_rejoins_its_heading_on_the_next_page():
+    assert render(_detached_number_pages()).splitlines() == [
+        "7.3 Demo Hold (2 points)",
+        "DEMO LABEL: OTHER LABEL",
+        "• Text that belongs to rule 7.3.",
+        "7.4 Demo Heading (4 points)",
+        "7.4.1 When the demo athlete is on top.",
+    ]
+
+
+def test_detached_rule_number_alone_on_the_last_line_rejoins_its_heading():
+    pages = _detached_number_pages()
+    pages[0] = line("7.3 Demo Hold (2 points)", 236, x=70) + line("7.4", 80, x=70)
+    assert render(pages).splitlines() == [
+        "7.3 Demo Hold (2 points)",
+        "7.4 Demo Heading (4 points)",
+        "7.4.1 When the demo athlete is on top.",
+    ]
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"child": "7.5.1"},  # the next page is about another rule
+        {"child": "7.41"},  # shares the digits, but is not a child of 7.4
+        {"heading": "7.4 Demo Heading (4 points)"},  # the heading has its number already
+        {"heading": "ARTICLE 8 - DEMO ARTICLE"},
+        {"heading": "• A demo bullet"},
+    ],
+)
+def test_bare_rule_number_stays_put_unless_the_next_page_continues_it(changed):
+    out = render(_detached_number_pages(**changed)).splitlines()
+    assert out[1] == "7.4 DEMO LABEL: OTHER LABEL"
+    assert out[3] == changed.get("heading", "Demo Heading (4 points)")
+
+
 # --- edition check ----------------------------------------------------------------------
 
 
-def test_edition_check_accepts_all_markers():
-    check_edition("cover\n" + EDITION_TEXT + "\nback cover")
+@pytest.mark.parametrize("edition", EDITIONS, ids=lambda e: e.name)
+def test_edition_check_identifies_each_supported_edition(edition):
+    text = "cover\n" + "\n".join(edition.markers) + "\nback cover"
+    assert check_edition(text) == edition
 
 
-@pytest.mark.parametrize("dropped", EDITION_MARKERS)
-def test_edition_check_rejects_a_missing_marker(dropped):
-    text = "\n".join(m for m in EDITION_MARKERS if m != dropped)
-    assert dropped not in text  # no marker contains another
+@pytest.mark.parametrize(
+    ("edition", "dropped"), [(e, m) for e in EDITIONS for m in e.markers]
+)
+def test_edition_check_rejects_a_missing_marker(edition, dropped):
+    # For v7.0 the back-cover line "VERSION 7.0" is also the start of the footer line,
+    # so this fails if markers are matched as substrings instead of whole lines.
+    text = "\n".join(m for m in edition.markers if m != dropped)
     with pytest.raises(EditionError, match="Missing edition markers") as exc:
         check_edition(text)
     assert repr(dropped) in str(exc.value)
 
 
+def test_edition_check_rejects_a_pdf_matching_two_editions():
+    with pytest.raises(EditionError, match="more than one edition"):
+        check_edition("\n".join(V61.markers + V70.markers))
+
+
 def test_edition_check_reports_versions_found():
     with pytest.raises(EditionError) as exc:
-        check_edition("JUN.2025\nVERSION 7.0 2025©ALL RIGHTS RESERVED")
+        check_edition("JAN 2028\nVERSION 8.0 2028©ALL RIGHTS RESERVED")
     message = str(exc.value)
-    assert "VERSION 7.0" in message
-    assert "June 2024" in message
+    assert "VERSION 8.0" in message
+    assert V61.name in message and V70.name in message
     assert "ibjjf.com" in message
 
 
@@ -299,7 +367,7 @@ def test_prepare_is_deterministic(fake_pdf, tmp_path):
     P.prepare(pdf, b)
     assert a.read_bytes() == b.read_bytes()
     assert a.read_text(encoding="utf-8") == (
-        "JUN.2024\nRULES BOOK\nARTICLE 1 - DEMO ARTICLE\n"
+        V61_HEADER + "JUN.2024\nRULES BOOK\nARTICLE 1 - DEMO ARTICLE\n"
         "1.1 A first demo rule that wraps onto the next line.\n"
         "1.2 A second demo rule.\nJUNE 2024\nVERSION 6.2\n"
     )
@@ -356,7 +424,7 @@ def test_existing_different_output_is_not_overwritten_without_force(fake_pdf, tm
         P.prepare(pdf, out)
     assert out.read_text(encoding="utf-8") == "hand-edited\n"
     P.prepare(pdf, out, force=True)
-    assert out.read_text(encoding="utf-8").startswith("JUN.2024\n")
+    assert out.read_text(encoding="utf-8").startswith(V61_HEADER)
 
 
 def test_existing_identical_output_is_accepted(fake_pdf, tmp_path):
@@ -436,7 +504,7 @@ def test_read_pdf_end_to_end_on_a_synthetic_pdf(tmp_path):
     out = tmp_path / "IBJJF_RULES.txt"
     first = P.prepare(pdf, out)
     assert first == (
-        "JUN.2024\nRULES BOOK\nARTICLE 1 - DEMO ARTICLE\n"
+        V61_HEADER + "JUN.2024\nRULES BOOK\nARTICLE 1 - DEMO ARTICLE\n"
         "1.1 A first demo rule that wraps onto the next line.\n"
         "1.2 A second demo rule.\nJUNE 2024\nVERSION 6.2\n"
     )
@@ -445,11 +513,35 @@ def test_read_pdf_end_to_end_on_a_synthetic_pdf(tmp_path):
     assert second.read_bytes() == out.read_bytes()
 
 
-def test_read_pdf_rejects_wrong_edition_pdf(tmp_path):
-    pages = [[(t[0], t[1], t[2], t[3].replace("6.1", "7.0")) for t in p] for p in MINI_PDF_PAGES]
+def _mini_pages(replacements: dict[str, str]) -> list[list[tuple[float, float, float, str]]]:
+    return [[(x, y, size, replacements.get(t, t)) for x, y, size, t in p] for p in MINI_PDF_PAGES]
+
+
+V70_MINI_PDF_PAGES = _mini_pages(
+    {
+        "JUN.2024": "NOV 2026",
+        FOOTER_MARKER: "VERSION 7.0 2026©ALL RIGHTS RESERVED",
+        "JUNE 2024": "NOVEMBER 2026",
+        "VERSION 6.2": "VERSION 7.0",
+    }
+)
+
+
+def test_v70_pdf_is_extracted_deterministically_with_its_edition_recorded(tmp_path):
+    pdf = tmp_path / "mini.pdf"
+    pdf.write_bytes(make_pdf(V70_MINI_PDF_PAGES))
+    a, b = tmp_path / "a.txt", tmp_path / "b.txt"
+    P.prepare(pdf, a)
+    P.prepare(pdf, b)
+    assert a.read_bytes() == b.read_bytes()
+    assert a.read_text(encoding="utf-8").startswith(V70_HEADER + "NOV 2026\nRULES BOOK\n")
+
+
+def test_read_pdf_rejects_unknown_edition_pdf(tmp_path):
+    pages = _mini_pages({FOOTER_MARKER: "VERSION 8.0 2028©ALL RIGHTS RESERVED"})
     pdf = tmp_path / "other.pdf"
     pdf.write_bytes(make_pdf(pages))
-    with pytest.raises(EditionError, match="VERSION 7.0"):
+    with pytest.raises(EditionError, match="VERSION 8.0"):
         P.prepare(pdf, tmp_path / "out.txt")
     assert not (tmp_path / "out.txt").exists()
 
@@ -486,7 +578,8 @@ def test_cli_writes_output(tmp_path, capsys):
     out = tmp_path / "out.txt"
     P.main([str(pdf), "-o", str(out)])
     assert out.exists()
-    assert "Wrote" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "Wrote" in printed and V61.name in printed
 
 
 def test_default_output_path_matches_the_one_ingestion_reads():

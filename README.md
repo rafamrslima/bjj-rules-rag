@@ -2,7 +2,7 @@
 
 # bjj-rules-rag
 
-A retrieval-augmented question-answering system for Brazilian Jiu-Jitsu competition rules. Every answer is grounded in, and cited from, a specific published ruleset (IBJJF Rules Book, June 2024).
+A retrieval-augmented question-answering system for Brazilian Jiu-Jitsu competition rules. Every answer is grounded in, and cited from, a specific published ruleset (IBJJF Rules Book, November 2026, version 7.0).
 
 ```
 Q: How close to the crease of the wrist must an athlete's Gi sleeve reach when their arms are extended forward?
@@ -36,9 +36,9 @@ question ──► query embedding ──► dense retrieval (top 20) ──► 
                                                          LLM generation with citations ◄┘
 ```
 
-**Ingestion.** The source is the official IBJJF Rules Book PDF (`2024JUN_IBJJF_Rules_EN.pdf`, June 2024, version 6.1). `bjj-prepare` extracts it with [pdfminer.six](https://github.com/pdfminer/pdfminer.six) and normalizes it into `IBJJF_RULES.txt` ([`src/bjj_rules_rag/prepare.py`](src/bjj_rules_rag/prepare.py)): it first checks the edition markers printed in the PDF and refuses any other edition, then drops the running page footer and page numbers, rejoins wrapped lines (undoing line-end hyphenation), and places every rule number directly before its text, because the citations depend on them. The output is deterministic: the same PDF always gives a byte-identical file. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line. The per-division legality marks in the illegal-moves table are graphical (red dots), so they are lost in extraction; that matrix (26 moves × 6 age/belt divisions) is instead transcribed by hand into [`data/illegal_moves.json`](data/illegal_moves.json) and ingested as structured data (see Chunking).
+**Ingestion.** The source is the official IBJJF Rules Book PDF (`2026NOV_IBJJF_Rules_EN.pdf`, November 2026, version 7.0). `bjj-prepare` extracts it with [pdfminer.six](https://github.com/pdfminer/pdfminer.six) and normalizes it into `IBJJF_RULES.txt` ([`src/bjj_rules_rag/prepare.py`](src/bjj_rules_rag/prepare.py)): it first checks the edition markers printed in the PDF, refuses any edition other than November 2026 (version 7.0) or June 2024 (version 6.1), and records the edition on the first line of the output; then it drops the running page footer and page numbers, rejoins wrapped lines (undoing line-end hyphenation), and places every rule number directly before its text, because the citations depend on them. The output is deterministic: the same PDF always gives a byte-identical file. Tables (for example, the division table and the illegal-moves table) are not extracted as structured data: they are kept as serialized text, one row per line. The per-division legality marks in the illegal-moves table are graphical (red dots), so they are lost in extraction; that matrix (26 moves × 6 age/belt divisions) is instead transcribed by hand into [`data/illegal_moves.json`](data/illegal_moves.json) and ingested as structured data (see Chunking).
 
-**Chunking.** Chunks follow the document's own structure: the parser tracks the ruleset's three booklets (Rules Book, General Competition Guidelines, Competition Format Manual), their articles and their numbered rules, and makes one chunk per numbered rule, with lettered sub-items (`A)`, `B)`, …) as chunks of their own. Short heading lines such as `6.2.2 Serious Fouls` are folded into the section label of the chunks under them instead of becoming chunks. Rules longer than 1,500 characters are split at line boundaries into evenly sized parts (labelled `part n/m`), with no overlap. The result is 268 text chunks. `bjj-ingest` then adds one chunk per row of the illegal-moves table, generated from `data/illegal_moves.json` (26 chunks, 294 in total). The data file is validated before anything is written (exactly 26 moves, every move covering all 6 divisions exactly once, 100 illegal marks in total), and each chunk is self-contained, with one verdict per division that names the move and uses a plain division name without negation, such as "Illegal moves table (IBJJF Rules Book, June 2024, rule 6.2.3 M), row 17: Heel hook. … Heel hook is illegal for Adult to Master 7 brown and black belts in gi, and Master brown and black belts in no-gi. Heel hook is legal for Adult brown and black belts in no-gi.", including the table footnote where one applies. Rulebooks are written as numbered articles that are meant to be read on their own, so structure-aware chunking keeps a rule and its exceptions together better than fixed-size windows do. Each chunk carries a `source_section` label with its fully qualified position, for example `RULES BOOK > ARTICLE 4 – POINT SCORING POSITIONS > 4.4 Mount and Back Mount (4 points) > 4.4.1`, which is what the citations are built from.
+**Chunking.** Chunks follow the document's own structure: the parser tracks the ruleset's three booklets (Rules Book, General Competition Guidelines, Competition Format Manual), their articles and their numbered rules, and makes one chunk per numbered rule, with lettered sub-items (`A)`, `B)`, …) as chunks of their own. Short heading lines such as `6.2.2 Serious Fouls` are folded into the section label of the chunks under them instead of becoming chunks. Rules longer than 1,500 characters are split at line boundaries into evenly sized parts (labelled `part n/m`), with no overlap. The result is 272 text chunks. `bjj-ingest` then adds one chunk per row of the illegal-moves table, generated from `data/illegal_moves.json` (26 chunks, 298 in total). The data file is validated before anything is written (exactly 26 moves, every move covering all 6 divisions exactly once, 100 illegal marks in total), and each chunk is self-contained, with one verdict per division that names the move and uses a plain division name without negation, such as "Illegal moves table (IBJJF Rules Book, November 2026, rule 6.2.3 N), row 17: Heel hook. … Heel hook is illegal for Adult to Master 8 brown and black belts in gi, and Master brown and black belts in no-gi. Heel hook is legal for Adult brown and black belts in no-gi.", including the table footnote where one applies. Rulebooks are written as numbered articles that are meant to be read on their own, so structure-aware chunking keeps a rule and its exceptions together better than fixed-size windows do. Each chunk carries a `source_section` label with its fully qualified position, for example `RULES BOOK > ARTICLE 4 – POINT SCORING POSITIONS > 4.4 Mount and Back Mount (4 points) > 4.4.1`, which is what the citations are built from.
 
 **Embeddings.** `nomic-embed-text` via Ollama (768 dimensions), chosen because it runs locally at no cost. Documents are embedded with the `search_document:` prefix (followed by the section label and the chunk text) and questions with `search_query:`, as the model expects.
 
@@ -81,7 +81,9 @@ The judge model is `gpt-4o` via the OpenAI API (judge embeddings `text-embedding
 
 ### Results
 
-Current configuration: dense retrieval (top 20) + cross-encoder reranking to top 10, over the 294-chunk corpus, scored on all 30 questions on 2026-12-27.
+These results were measured on the previous edition of the rulebook (June 2024, version 6.1) and its illegal-moves matrix. The evaluation has not been re-run on the November 2026 corpus, and the golden set's reference answers still describe the June 2024 rules.
+
+Latest evaluated configuration: dense retrieval (top 20) + cross-encoder reranking to top 10, over the 294-chunk June 2024 corpus, scored on all 30 questions on 2026-12-27.
 
 | Run | n | Faithfulness | Answer relevancy | Context precision | Context recall |
 |---|---|---|---|---|---|
@@ -134,11 +136,11 @@ Raw result CSVs are gitignored because their `retrieved_contexts` column holds v
 
 The rulebook PDF and the text extracted from it are **not in this repository**: the rulebook is the property of the IBJJF. What the repository ships is the extraction process. You download the official PDF yourself, and `bjj-prepare` turns it into `IBJJF_RULES.txt` on your machine. Both files are gitignored.
 
-[`data/illegal_moves.json`](data/illegal_moves.json) is committed. It is factual data, the legality matrix of the illegal-moves table (which move is illegal for which division), transcribed by hand from the IBJJF Rules Book, June 2024, "TABLE: Technical Fouls – Illegal Moves" (p. 29, rule 6.2.3 M). The source is cited in the file itself.
+[`data/illegal_moves.json`](data/illegal_moves.json) is committed. It is factual data, the legality matrix of the illegal-moves table (which move is illegal for which division), transcribed by hand from the IBJJF Rules Book, November 2026 (version 7.0), "TABLE: Technical Fouls – Illegal Moves" (p. 29, rule 6.2.3 N). The source is cited in the file itself.
 
 Embeddings run on your machine through Ollama; generation calls the OpenAI API, so an `OPENAI_API_KEY` is required.
 
-1. **Download the rulebook.** Get the English Rules Book, June 2024 (version 6.1), from the IBJJF at <https://ibjjf.com/books-videos> and save it, for example as `2024JUN_IBJJF_Rules_EN.pdf` in the repository root. `bjj-prepare` checks the edition markers in the PDF and refuses any other edition, because the golden set and the illegal-moves data were built against this one.
+1. **Download the rulebook.** Get the English Rules Book, November 2026 (version 7.0), from the IBJJF at <https://ibjjf.com/books-videos> and save it, for example as `2026NOV_IBJJF_Rules_EN.pdf` in the repository root. `bjj-prepare` also accepts the June 2024 edition (version 6.1), which the published evaluation was built against, and refuses any other. The committed illegal-moves data is for version 7.0, so do not ingest it with the June 2024 text: to rebuild the evaluated corpus, also take `data/illegal_moves.json` and the code from commit `8a23df7`. The first line of `IBJJF_RULES.txt` says which edition it came from.
 
 2. **Configure and start the vector store.**
 
@@ -154,14 +156,14 @@ Embeddings run on your machine through Ollama; generation calls the OpenAI API, 
 
    ```bash
    uv sync
-   uv run bjj-prepare 2024JUN_IBJJF_Rules_EN.pdf   # writes IBJJF_RULES.txt
-   uv run bjj-ingest                                # 268 text chunks + 26 illegal-moves chunks = 294
+   uv run bjj-prepare 2026NOV_IBJJF_Rules_EN.pdf   # writes IBJJF_RULES.txt
+   uv run bjj-ingest                                # 272 text chunks + 26 illegal-moves chunks = 298
    uv run bjj-ask "Is a heel hook legal for an adult brown belt in no-gi?"
    ```
 
-`bjj-prepare` writes nothing if the PDF is missing, unreadable or a different edition, and it writes the output in one atomic rename, so it never leaves a partial file. It will not replace an existing `IBJJF_RULES.txt` with different content unless you pass `--force` (or `-o other.txt` to write elsewhere). `bjj-ingest` is safe to re-run: it reads `IBJJF_RULES.txt` and `data/illegal_moves.json` and replaces the whole corpus in one transaction.
+`bjj-prepare` writes nothing if the PDF is missing, unreadable or an unsupported edition, and it writes the output in one atomic rename, so it never leaves a partial file. It will not replace an existing `IBJJF_RULES.txt` with different content unless you pass `--force` (or `-o other.txt` to write elsewhere). `bjj-ingest` is safe to re-run: it reads `IBJJF_RULES.txt` and `data/illegal_moves.json` and replaces the whole corpus in one transaction.
 
-The corpus used for the published evaluation was extracted before `bjj-prepare` existed. On the same PDF, `bjj-prepare` reproduces it with the same 268 text chunks and identical section labels. 262 chunks are byte-identical. The other 6 differ only in figure and table text: line breaks between the rows of the points table, the order of the scoreboard labels, two "m² AREA" figure labels, one row of figure numbers, and a stray space before a full stop. The text of every rule is the same.
+The corpus used for the published evaluation was extracted from the June 2024 PDF before `bjj-prepare` existed. On the same PDF, `bjj-prepare` reproduces it with the same 268 text chunks and identical section labels. 262 chunks are byte-identical. The other 6 differ only in figure and table text: line breaks between the rows of the points table, the order of the scoreboard labels, two "m² AREA" figure labels, one row of figure numbers, and a stray space before a full stop. The text of every rule is the same.
 
 ### Using a hosted model
 

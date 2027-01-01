@@ -1,5 +1,10 @@
 # Evaluation results
 
+> Every result on this page was measured on the June 2024 rulebook (version 6.1). Rule numbers,
+> table rows and division names (rule 6.2.3 M, Master 7) are those of that edition. The corpus has
+> since moved to November 2026 (version 7.0), where the illegal-moves table is rule 6.2.3 N; it has
+> not been evaluated yet.
+
 ## Current: 30-question golden set, OpenAI `gpt-4o` judge
 
 Run date: 2026-12-27, after the Q30 fix (see below). Scored with RAGAS 0.3.1 on all 30
