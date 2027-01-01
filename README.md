@@ -4,7 +4,7 @@
 
 Scoped, cited, measured question answering (RAG) over the IBJJF Rules Book v7.0 (November 2026): every answer comes from one named ruleset and cites the numbered rule behind it.
 
-![Terminal demo: bjj-ask is asked whether a straight foot lock is illegal for an adult white belt. It answers yes, citing rule 6.2.3 N, row 8 of the illegal-moves table, and prints the full section path under Sources.](docs/demo.gif)
+![Terminal demo: bjj-ask is asked whether a straight foot lock is illegal for an adult white belt. It answers no — illegal — citing rule 6.2.3 N, row 8 of the illegal-moves table, and prints the full section path under Sources.](docs/demo.gif)
 
 | Headline numbers | |
 |---|---|
