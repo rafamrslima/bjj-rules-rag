@@ -14,7 +14,7 @@
 
 **Ruleset versioning.** The index holds one version of one ruleset. IBJJF revises its rules periodically; a production system would need versioned ingestion, a version filter at query time, and answers that state which version they cite.
 
-**Evaluation coverage.** 30 hand-written questions do not cover the long tail of edge cases that come up at real events. The metrics are a regression signal for this set, not a guarantee.
+**Evaluation coverage.** 32 hand-written questions do not cover the long tail of edge cases that come up at real events. The metrics are a regression signal for this set, not a guarantee.
 
 **Security is out of scope.** The system ingests one trusted PDF. It does not defend against prompt injection in source documents or user queries, SSRF or untrusted document ingestion, or abuse of a public endpoint. Accepting user-supplied documents or exposing a public API would require input sanitization, isolation of retrieved content from instructions, rate limiting and authentication.
 

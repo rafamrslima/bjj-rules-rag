@@ -29,7 +29,7 @@
   },
   {
     "question": "What happens if both athletes pull guard simultaneously (double guard pull) and neither achieves a top position within 20 seconds?",
-    "reference": "A 20-second countdown begins. If neither athlete moves to a top position, attempts a submission, or shows offensive progression within 20 seconds, both athletes receive a penalty for lack of combativeness and are ordered to stand up."
+    "reference": "When both athletes pull guard at the same time, the referee starts a 20-second countdown. If at the end of the countdown neither athlete has reached the top position or scored, the referee stops the fight, gives a penalty to both athletes and restarts the match standing. The fight is stopped regardless of whether a submission is in hold or a point-scoring move is imminent; a submission attempt no longer avoids the penalty."
   },
   {
     "question": "If both athletes receive a 3rd penalty for lack of combativeness (stalling) simultaneously, what action does the referee take?",
@@ -81,27 +81,27 @@
   },
   {
     "question": "Can I do a bicep slicer as a purple belt in an IBJJF gi competition?",
-    "reference": "No. The illegal moves table (rule 6.2.3 M, row 12) makes the bicep slicer illegal for athletes up to and including adult to master 7 blue and purple belts. It is legal only for adult to master 7 brown and black belts, including adult brown and black belt no-gi."
+    "reference": "No. The illegal moves table (rule 6.2.3 N, row 13) makes the bicep slicer illegal for athletes up to and including adult to master 8 blue and purple belts. It is legal only for adult to master 8 brown and black belts, including adult brown and black belt no-gi."
   },
   {
     "question": "Is a wrist lock legal for an adult blue belt?",
-    "reference": "Yes. The illegal moves table (rule 6.2.3 M, row 10) makes wrist locks illegal only for 4 to 12 years old, 13 to 15 years old, and 16 and 17 years old (all ranks) and white belts (adult to master 7). Adult blue belts are not in the illegal columns, so it is legal for them."
+    "reference": "Yes. The illegal moves table (rule 6.2.3 N, row 10) makes wrist locks illegal only for 4 to 12 years old, 13 to 15 years old, and 16 and 17 years old (all ranks) and white belts (adult to master 8). Adult blue belts are not in the illegal columns, so it is legal for them."
   },
   {
     "question": "Can a 14-year-old athlete use an omoplata in IBJJF competition?",
-    "reference": "No. The illegal moves table (rule 6.2.3 M, row 6) makes the omoplata illegal for 4 to 12 years old and 13 to 15 years old athletes. It becomes legal from the 16 and 17 years old column onward."
+    "reference": "No. The illegal moves table (rule 6.2.3 N, row 5) makes the omoplata illegal for 4 to 12 years old and 13 to 15 years old athletes. It becomes legal from the 16 and 17 years old column onward."
   },
   {
     "question": "What happens if a white belt does a single leg takedown with the head outside the opponent's body?",
-    "reference": "The move is listed as illegal for white belts in the illegal moves table (rule 6.2.3 M, row 11), but the table footnote (**) states the athlete will not be penalized; the referee stops the match and restarts it standing."
+    "reference": "The move is listed as illegal for white belts in the illegal moves table (rule 6.2.3 N, row 11), but the table footnote (**) states the athlete will not be penalized; the referee stops the match and restarts it standing."
   },
   {
     "question": "Is the Ezequiel choke (forearm choke using the sleeve) legal for adult white belts?",
-    "reference": "Yes. The illegal moves table (rule 6.2.3 M, row 4) makes the forearm choke using the sleeve illegal only for 4 to 12 years old and 13 to 15 years old athletes. Adult white belts are not in the illegal columns, so it is legal for them."
+    "reference": "Yes. The illegal moves table (rule 6.2.3 N, row 3) makes the forearm choke using the sleeve illegal only for 4 to 12 years old and 13 to 15 years old athletes. Adult white belts are not in the illegal columns, so it is legal for them."
   },
   {
     "question": "Can an adult brown belt use a calf slicer in a gi competition?",
-    "reference": "Yes. The illegal moves table (rule 6.2.3 M, row 13) makes the calf slicer illegal up to adult to master 7 blue and purple belts. It is legal for adult to master 7 brown and black belts, in gi and in adult no-gi."
+    "reference": "Yes. The illegal moves table (rule 6.2.3 N, row 14) makes the calf slicer illegal up to adult to master 8 blue and purple belts. It is legal for adult to master 8 brown and black belts, in gi and in adult no-gi."
   },
   {
     "question": "What is the maximum weight in kilograms for the adult male middleweight division?",
@@ -117,6 +117,14 @@
   },
   {
     "question": "In adult brown belt gi competition, are knee reaping and heel hooks treated the same way?",
-    "reference": "No, but both are illegal in gi. The illegal moves table (rule 6.2.3 M, rows 17 and 19) makes both heel hooks and knee reaping illegal for adult to master 7 brown and black belts except adult no-gi; they are legal only for adult brown and black belts in no-gi."
+    "reference": "No, but both are illegal in gi. The illegal moves table (rule 6.2.3 N, rows 17 and 19) makes both heel hooks and knee reaping illegal for adult to master 8 brown and black belts except adult no-gi; they are legal only for adult brown and black belts in no-gi."
+  },
+  {
+    "question": "Is a straight foot lock legal for an adult white belt in IBJJF competition?",
+    "reference": "No. Since the November 2026 Rules Book (v7.0), the illegal moves table (rule 6.2.3 N, row 8) makes the straight foot lock illegal for 4 to 12 years old, 13 to 15 years old, and 16 and 17 years old (all ranks) and white belts (adult to master 8). It is legal from adult blue belt onward."
+  },
+  {
+    "question": "What is the penalty if a white belt jumps to closed guard on a standing opponent?",
+    "reference": "It is a severe foul with summary disqualification. Rule 6.2.3 M makes jumping for closed guard on a standing opponent, including flying triangles and flying armbars, a severe foul for all age divisions up to and including Teen 3 (all belts) and for white belts in all age divisions."
   }
 ]

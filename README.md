@@ -4,18 +4,18 @@
 
 Scoped, cited, measured question answering (RAG) over the IBJJF Rules Book v7.0 (November 2026): every answer comes from one named ruleset and cites the numbered rule behind it.
 
-![Terminal demo: bjj-ask is asked whether a straight foot lock is illegal for an adult white belt. It answers no — illegal — citing rule 6.2.3 N, row 8 of the illegal-moves table, and prints the full section path under Sources.](docs/demo.gif)
+![Terminal demo: bjj-ask is asked whether a straight foot lock is illegal for an adult white belt. It answers yes, it is illegal, citing rule 6.2.3 N, row 8 of the illegal-moves table, and prints the full section path under Sources.](docs/demo.gif)
 
 | Headline numbers | |
 |---|---|
 | Corpus | 298 chunks (272 rule text + 26 illegal-moves table) |
-| Golden set | 30 hand-written questions |
-| Faithfulness | 0.876 |
-| Answer relevancy | 0.809 |
-| Context precision | 0.655 |
-| Context recall | 0.772 |
+| Golden set | 32 hand-written questions |
+| Faithfulness | 0.834 |
+| Answer relevancy | 0.820 |
+| Context precision | 0.634 |
+| Context recall | 0.792 |
 
-RAGAS means from the latest run (2026-12-27), judged by OpenAI `gpt-4o`. **That run used the previous edition (June 2024, v6.1; 294 chunks); the v7.0 corpus has not been evaluated yet.** Details: [Results](#results) and [`eval/results.md`](eval/results.md).
+RAGAS means from the latest run (2027-01-01) on the v7.0 corpus, judged by OpenAI `gpt-4o`. Details: [Results](#results) and [`eval/results.md`](eval/results.md).
 
 ## Quickstart
 
@@ -105,7 +105,7 @@ Evaluation is the core of this project. Without it, "grounded" is a claim; with 
 
 ### Test set
 
-The golden set has 30 question–answer pairs written by hand against the rulebook, each with a reference answer. It is designed to cover the kinds of questions where retrieval and memory both fail:
+The golden set has 32 question–answer pairs written by hand against the rulebook, each with a reference answer. It is designed to cover the kinds of questions where retrieval and memory both fail:
 
 - **Direct lookups**: point values, match durations, and similar single-article facts.
 - **Division-conditional rules**: legality of techniques by belt, age and gi/no-gi, where the answer depends on a table or a cross-reference.
@@ -130,22 +130,23 @@ The judge model is `gpt-4o` via the OpenAI API (judge embeddings `text-embedding
 
 ### Results
 
-These results were measured on the previous edition of the rulebook (June 2024, version 6.1) and its illegal-moves matrix. The evaluation has not been re-run on the November 2026 corpus, and the golden set's reference answers still describe the June 2024 rules.
+Configuration: dense retrieval (top 20) + cross-encoder reranking to top 10, over the 298-chunk November 2026 (v7.0) corpus. Judge: OpenAI `gpt-4o`.
 
-Configuration: dense retrieval (top 20) + cross-encoder reranking to top 10, over the 294-chunk June 2024 corpus.
+| Run | Corpus | n | Faithfulness | Answer relevancy | Context precision | Context recall |
+|---|---|---|---|---|---|---|
+| Latest (2027-01-01) | v7.0, 298 chunks | 32 | 0.834 | 0.820 | 0.634 | 0.792 |
+| History (2026-12-27) | v6.1, 294 chunks | 30 | 0.876 | 0.809 | 0.655 | 0.772 |
+| History (2026-12-26, before the Q30 fix) | v6.1, 294 chunks | 30 | 0.844 | 0.823 | 0.620 | 0.806 |
 
-| Run | n | Faithfulness | Answer relevancy | Context precision | Context recall |
-|---|---|---|---|---|---|
-| Latest (2026-12-27) | 30 | 0.876 | 0.809 | 0.655 | 0.772 |
-| Baseline (2026-12-26, before the Q30 fix) | 30 | 0.844 | 0.823 | 0.620 | 0.806 |
+- **The v7.0 and v6.1 runs are not directly comparable.** The corpus edition, the golden set size and several reference answers all changed. Faithfulness and context precision are lower than in the last v6.1 run; answer relevancy and context recall are higher.
+- **The two headline v7.0 changes.** Q31 (straight foot lock, adult white belt) is answered correctly: illegal. Q32 (white belt jumping to closed guard) is incomplete: it says severe foul but does not name summary disqualification (faithfulness 0.000, context recall 0.500).
+- **Known wrong answers.** Q12 (spine locks and suplexes) still mixes up two similarly named rows of the table. Q18 (weigh-in) misses the rule that weight is taken once and wrongly infers that athletes weigh in without the gi.
+- **Legality questions.** The seven answered from the illegal-moves matrix average 0.952 faithfulness, 0.960 answer relevancy, 0.846 context precision and 0.952 context recall.
+- **Out-of-scope questions.** Both were correctly declined, but RAGAS scores a refusal 0 on answer relevancy and context precision. Excluding them (n=30), those averages are 0.875 and 0.676.
+- **The golden set caught a real defect (v6.1 runs).** Asked whether knee reaping and heel hooks are treated the same in adult brown belt gi (Q30), the 26 December run said heel hooks are legal there. The rulebook's column label "brown & black belts except Adult No Gi" had put brown and black belts on both sides of the chunk. The chunks now state one verdict per division in plain words, and Q30 answers that both moves are illegal in gi, although its opening sentence still contradicts that conclusion.
+- **Earlier 20-question runs are not comparable.** Since then the golden set grew from 20 to 32 questions (adding belt/age legality and out-of-scope questions), the corpus gained the illegal-moves matrix and moved to v7.0 (268 to 298 chunks), and the judge was standardized on `gpt-4o`, where some runs had used a local `llama3`. Comparisons are indicative only. The choice of rerank top 10 came from a configuration comparison in that period, judged by `llama3`; it has not been re-run with the `gpt-4o` judge.
 
-- **The golden set caught a real defect.** Asked whether knee reaping and heel hooks are treated the same in adult brown belt gi (Q30), the baseline said heel hooks are legal there (faithfulness 0.333). The rulebook's column label "brown & black belts except Adult No Gi" had put brown and black belts on both sides of the chunk. The chunks now state one verdict per division in plain words, and Q30 answers that both moves are illegal in gi (faithfulness 0.750), although its opening sentence still contradicts that conclusion.
-- **The fix came with a regression.** Q12 (spine locks and suplexes) is now answered wrongly, mixing up two similarly named rows of the table (context recall 1.000 → 0.000). Overall, answer relevancy fell by 0.014 and context recall by 0.034; these are single LLM-judged runs with run-to-run variance, but Q12 is a real error.
-- **Legality questions.** The six answered from the illegal-moves matrix average 0.850 faithfulness, 0.951 answer relevancy, 0.826 context precision and 0.944 context recall.
-- **Out-of-scope questions.** Both were correctly declined, but RAGAS scores a refusal 0 on answer relevancy and context precision, which pulls those two averages down.
-- **Earlier 20-question runs are not comparable.** Since then the golden set grew from 20 to 30 questions (adding belt/age legality and out-of-scope questions), the corpus grew from 268 to 294 chunks with the illegal-moves matrix, and the judge was standardized on `gpt-4o`, where some runs had used a local `llama3`. Comparisons are indicative only. The choice of rerank top 10 came from a configuration comparison in that period, judged by `llama3`; it has not been re-run with the `gpt-4o` judge.
-
-The full before/after comparison, the Q30 write-up, per-group scores, per-question weak spots and historical tables are in [`eval/results.md`](eval/results.md).
+The arithmetic behind the means, per-group scores, per-question weak spots, the Q30 write-up and historical tables are in [`eval/results.md`](eval/results.md).
 
 To reproduce:
 
@@ -158,8 +159,8 @@ Each run writes per-question scores to `eval/results/` as a CSV. The no-rerank c
 
 Raw CSVs are gitignored because their `retrieved_contexts` column holds verbatim rulebook text. Copies without that column (question, generated response, reference answer and the four scores) are committed:
 
-- [Latest 30-question run](eval/results/openai_gpt-4o_30q_rerank-top10_20261227_scores.csv) (2026-12-27)
-- [Baseline 30-question run](eval/results/openai_gpt-4o_30q_rerank-top10_scores.csv) (2026-12-26)
+- [Latest 32-question run](eval/results/openai_gpt-4o_32q_rerank-top10_20270101_scores.csv) (2027-01-01, v7.0)
+- Historical 30-question runs, v6.1: [2026-12-27](eval/results/openai_gpt-4o_30q_rerank-top10_20261227_scores.csv), [2026-12-26](eval/results/openai_gpt-4o_30q_rerank-top10_scores.csv)
 - Historical 20-question reranked runs: [`gpt-4o` judge](eval/results/openai_gpt-4o_rerank-top10_scores.csv), [`llama3` judge](eval/results/ollama_llama3_rerank-top10_scores.csv)
 
 ## Tech stack
